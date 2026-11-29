@@ -1,0 +1,2 @@
+Historical development of the majority threshold and checkpoint pilot. The November 25 manuscripts in the accompanying PDF provide the current theorem statements and tighter limiting certificate. The fixed-mean loss search remains relevant and appears on volume page 33. Early numerical scans are not global finite-budget certificates.
+Volume page 33 refers to Figure 1 on page 1 of LogConcave_Voting_ChatGPT_v3_2.pdf in this archive. The historical pilot restores its count table with fetch_counts.py.

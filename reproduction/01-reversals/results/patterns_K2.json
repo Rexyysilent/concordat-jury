@@ -1,0 +1,90 @@
+{
+  "records": [
+    {
+      "K": 2,
+      "signs": "--",
+      "epsilon_exact": "1/17173",
+      "epsilon": 5.8230943923601e-05,
+      "H0_bound": "1701/8",
+      "H2_bound": "33495",
+      "TV_bound": 0.0061906772258778315,
+      "degree": 7,
+      "sign_changes": 0,
+      "min_abs_increment": 1.0918301985675188e-05,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 2,
+      "signs": "-+",
+      "epsilon_exact": "1/108765",
+      "epsilon": 9.194134142417138e-06,
+      "H0_bound": "7707/8",
+      "H2_bound": "213675",
+      "TV_bound": 0.004428699489725555,
+      "degree": 7,
+      "sign_changes": 1,
+      "min_abs_increment": 1.7239001517032133e-06,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 2,
+      "signs": "+-",
+      "epsilon_exact": "1/85161",
+      "epsilon": 1.1742464273552448e-05,
+      "H0_bound": "5691/8",
+      "H2_bound": "167475",
+      "TV_bound": 0.004176647761299186,
+      "degree": 7,
+      "sign_changes": 1,
+      "min_abs_increment": 2.201712051291084e-06,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 2,
+      "signs": "++",
+      "epsilon_exact": "1/6432",
+      "epsilon": 0.0001554726368159204,
+      "H0_bound": "315/8",
+      "H2_bound": "12705",
+      "TV_bound": 0.003060867537313433,
+      "degree": 7,
+      "sign_changes": 0,
+      "min_abs_increment": 2.9151119402985074e-05,
+      "verification": "exact_pass"
+    }
+  ],
+  "alternating": [
+    {
+      "K": 2,
+      "signs": "+-",
+      "epsilon_exact": "1/85161",
+      "epsilon": 1.1742464273552448e-05,
+      "H0_bound": "5691/8",
+      "H2_bound": "167475",
+      "TV_bound": 0.004176647761299186,
+      "degree": 7,
+      "sign_changes": 1,
+      "min_abs_increment": 2.201712051291084e-06,
+      "verification": "exact_pass",
+      "coefficients_P": [
+        "-5691/8",
+        "50589/16",
+        "-183183/64"
+      ],
+      "density_coefficients_ascending": [
+        "0",
+        "686979/113548",
+        "-799539/113548",
+        "195615/28387",
+        "-584430/28387",
+        "1749825/56774",
+        "-1282281/56774",
+        "183183/28387"
+      ],
+      "increments_exact": [
+        "1/340644",
+        "-1/454192"
+      ]
+    }
+  ]
+}

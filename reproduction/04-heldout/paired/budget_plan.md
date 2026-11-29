@@ -1,0 +1,3 @@
+# Exploratory calibration-budget comparison
+
+Written after seeing the 512-response estimates, before running smaller budgets. Hold the original evaluation half, response normalization and leave-one-question-out models fixed. Use calibration budgets 8, 16, 32, 64, 128, 256 and 512. For each of four prespecified permutations (seed strings "budget-v1-0" through "budget-v1-3") independently SHA-256 order the original 512 calibration IDs within each question, using the same order at both checkpoints. Take nested prefixes across budgets for each permutation. At each budget report root mean squared error across all forecast–outcome comparisons from the four calibration permutations, and the minimum and maximum replicate RMSE. This variation is descriptive.

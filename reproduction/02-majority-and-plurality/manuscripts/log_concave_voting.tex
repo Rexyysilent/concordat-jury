@@ -1,0 +1,596 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem,fancyhdr}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Log-concave difficulty and majority voting}
+\fancyhead[R]{\small Research draft}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf 1}\newcommand{\mustar}{\mu^{\star}}
+\newcommand{\Ainf}{A_{\infty}}\newcommand{\half}{\tfrac12}
+\title{Sharp thresholds for majority voting\\with log-concave difficulty}
+\author{Prepared for Souparna Majumder\thanks{AI-assisted research draft; not peer-reviewed. An author list has not been finalized. See the disclosure at the end.}}
+\date{25 November 2026 --- Research draft}
+\hypersetup{pdftitle={Sharp thresholds for majority voting with log-concave difficulty},pdfsubject={AI-assisted research draft, 25 November 2026},pdfkeywords={majority voting, plurality, log-concavity, exact inference}}
+\begin{document}\maketitle
+\begin{abstract}
+Repeated voting can hurt expected accuracy when questions differ in difficulty, even when per-question success probabilities have a single log-concave density. We study the largest single-call accuracy at which an odd binary majority can fail to improve on one call. For every finite odd budget, we reduce the extremal problem over log-concave densities to a decreasing exponential on an interval $[a,1]$, then to a one-parameter optimization with a unique active endpoint. The finite thresholds are attained, strictly increase with budget, and converge to the unlimited-vote threshold. A polynomial identity for majority gain proves the finite-budget endpoint reduction. A beta-threshold representation yields a first-order expansion: the gap to the limit is $C_* /(n+2)+o(n^{-1})$, where $C_*>0$ is characterized without assuming a unique limiting optimizer. A dependency-free verifier using outward integer interval arithmetic establishes
+\[
+0.57878796230648<\mustar_{\infty}<0.57878796230649.
+\]
+Above this enclosure, every odd majority of at least three conditionally independent correctness votes improves on one call under log-concavity. This compares each budget with one call; it does not assert monotonicity between larger budgets. Finite-budget numerical optima are reported as estimates, separately from the globally certified limiting threshold.
+\end{abstract}
+
+\section{Introduction}
+
+A system may answer a question repeatedly and aggregate its responses. With a fixed probability of a correct independent response, binary majority voting helps above probability $1/2$ and hurts below it. A population of questions mixes these two effects. Their magnitudes change with budget, so an aggregate curve can first improve and then deteriorate.
+
+Chen et al.\ \cite{chen2024} document nonmonotone voting curves in compound language-model systems and analyze question-dependent response probabilities. Liu\ \cite{liu2026} develops exact structural results for binary aggregation, including signed-moment representations of adjacent-budget increments. Here we impose a shape restriction on the distribution of question difficulty and ask how high average single-call accuracy can be while some majority still fails to improve.
+
+Log-concavity is a substantive assumption. It includes uniform, truncated exponential, and many smooth unimodal densities, while excluding arbitrary separated easy/hard mixtures. It does not make the voting curve monotone. Its value here is a sharp extremal guarantee with a reproducibly certified threshold.
+
+Let $Q$ have a nondegenerate log-concave density on an interval in $[0,1]$. Conditional on $Q=q$, correctness indicators are independent Bernoulli$(q)$ variables. For odd $n$ define
+\begin{equation}\label{eq:model}
+ B_n(q)=\Prob\{\operatorname{Bin}(n,q)>n/2\},\quad A_n=\E B_n(Q),\quad \mu=A_1=\E Q.
+\end{equation}
+Since $Q$ has a density, unlimited voting has accuracy $\Ainf=\Prob(Q>1/2)$. Let $\mathcal L$ denote the class of such nondegenerate log-concave densities. For $n=3,5,\ldots,\infty$ put
+\begin{equation}\label{eq:threshold}
+ \mustar_n=\sup\{\E Q:\ Q\in\mathcal L,\ A_n\le A_1\}.
+\end{equation}
+A density supported on a subinterval is zero outside that interval.
+
+\begin{theorem}[Main results]\label{thm:main}
+For every finite odd $n\ge3$, the threshold is attained by a density proportional to $e^{-sq}$ on $[a,1]$, with $s>0$ and $0<a<1/2$. The same is true for $n=\infty$. Moreover,
+\[
+ \frac12<\mustar_3<\mustar_5<\cdots<\mustar_n<\mustar_{n+2}<\mustar_\infty,
+ \qquad \mustar_n\longrightarrow\mustar_\infty.
+\]
+There is a constant $C_*>0$, characterized in Theorem~\ref{thm:rate}, such that along odd $n$,
+\[
+ \mustar_\infty-\mustar_n=\frac{C_*}{n+2}+o(n^{-1}).
+\]
+The interval certificate in Section~\ref{sec:certificate} proves
+\begin{equation}\label{eq:certified}
+ 0.57878796230648<\mustar_\infty<0.57878796230649.
+\end{equation}
+\end{theorem}
+
+The finite-budget endpoint statement is the key structural step. Localization reduces the optimization to truncated exponentials. A strict geometric-concavity identity shows that expanding a losing exponential around $1/2$ preserves loss and raises its mean until the right endpoint reaches~1. At fixed rate, the loss integral has a unique zero in the left endpoint, leaving a scalar optimization.
+
+The theorem gives a sharp all-budget cutoff. Every population with $\mu\ge\mustar_\infty$ satisfies $A_n>\mu$ for every finite odd $n\ge3$. Conversely, every $\mu\in(1/2,\mustar_\infty)$ occurs as the mean of a log-concave population that loses at all sufficiently large odd budgets. Neither statement says that $A_{n+2}\ge A_n$ for a given population.
+
+\subsection{A continuous reversal}
+
+Take density proportional to $e^{-sq}$ on $[0.359,1]$ and choose $s$ so that $\mu=0.525$. Direct integration gives approximately
+\[
+ s=5.3233412,\qquad A_5=0.5266704,\qquad \Ainf=0.4540907.
+\]
+The same unimodal, log-concave population benefits from five votes and loses more than seven percentage points at the limit. This example illustrates the phenomenon; global claims use the proofs and interval arithmetic below.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{../figures/reversal.pdf}{\includegraphics[width=\linewidth]{../figures/reversal.pdf}}{\fbox{\parbox{0.9\linewidth}{Reversal example: truncated exponential with mean $0.525$, five-vote accuracy $0.5266704$, and limiting accuracy $0.4540907$.}}}
+\caption{A single log-concave population can show a finite voting gain followed by a substantial limiting loss. All budgets refer to the same distribution of per-question probabilities.}\label{fig:reversal}
+\end{figure}
+
+\subsection{Scope and previous work}
+
+The adjacent-budget identity is classical and appears in the binary-curve framework of Liu\ \cite{liu2026}. Localization is due to Fradelizi and Gu\'edon\ \cite{fg2004}. We use these tools for a shape-constrained extremal problem: the endpoint reduction, strict threshold ordering, threshold asymptotics, and global numerical enclosure are the results developed here.
+
+Actual answer plurality requires a normalization rule and depends on wrong-answer agreement as well as correctness. If equivalent correct answers are pooled into one label, every strict correct majority yields a correct plurality, so the binary theorem supplies a sufficient plurality guarantee. It does not identify plurality accuracy or changes in that accuracy after training. We make no empirical claim that language-model difficulty distributions are log-concave.
+
+\section{Elementary voting identities}\label{sec:identities}
+
+Write $n=2m+1$. Direct subtraction of neighboring binomial tails gives
+\begin{equation}\label{eq:increment}
+ B_{2j+1}(q)-B_{2j-1}(q)
+ =\binom{2j-1}{j}(2q-1)[q(1-q)]^j,\qquad j\ge1.
+\end{equation}
+In particular $B_n(q)-q$ is negative on $(0,1/2)$ and positive on $(1/2,1)$. Set
+\begin{equation}\label{eq:poly}
+ F_m(t)=\sum_{j=1}^m a_jt^j,\qquad a_j=4^{-j}\binom{2j}{j}.
+\end{equation}
+For $x\in[-1,1]$, summing \eqref{eq:increment} gives
+\begin{equation}\label{eq:gain}
+ h_n(x):=B_n\!\left(\frac{1+x}{2}\right)-\frac{1+x}{2}
+ =\frac{x}{2}F_m(1-x^2).
+\end{equation}
+Thus $h_n$ is odd, $h_n(x)>0$ for $0<x<1$, and $h_n(x)/x$ strictly decreases there. For unlimited voting, $h_\infty(x)=(1-x)/2$ on $(0,1)$ has the same ratio property.
+
+Let $X=2Q-1$ have density $\rho$, extended by zero, and put $D(x)=\rho(x)-\rho(-x)$ for $x>0$. Then
+\begin{equation}\label{eq:reflection}
+ 2\mu-1=\int_0^1 xD(x)\,dx,\qquad
+ A_n-\mu=\int_0^1h_n(x)D(x)\,dx.
+\end{equation}
+The reflected density separates the mass imbalance between complementary success probabilities from the budget-dependent weighting of that imbalance.
+
+\section{Localization and the shape of losing witnesses}\label{sec:localization}
+
+\begin{proposition}[Localization]\label{prop:localization}
+For $n=3,5,\ldots,\infty$, the supremum in \eqref{eq:threshold} is unchanged if restricted to nondegenerate densities proportional to $e^{\lambda q}$ on an interval $[a,b]\subseteq[0,1]$, including $\lambda=0$.
+\end{proposition}
+\begin{proof}
+Put $g_n(q)=q-B_n(q)$, and $g_\infty(q)=q-\ind\{q>1/2\}$. The latter is upper semicontinuous with its displayed value at $1/2$ and agrees almost everywhere with the actual loss under any density.
+
+A symmetric uniform density has mean $1/2$ and ties. If no feasible density has larger mean, the proposition follows. Otherwise, begin with one of mean greater than $1/2$ and restrict it to $[0,1-\varepsilon]$, renormalizing. The removed part has $g_n<0$ almost everywhere when $\varepsilon<1/2$, so feasibility persists, and the means converge to the original mean as $\varepsilon\downarrow0$.
+
+Apply Fradelizi--Gu\'edon \cite[Theorem 2]{fg2004}, with log-concavity parameter zero, on the compact interval $[0,1-\varepsilon]$. The constraint $\int g_n\,d\nu\ge0$ is upper semicontinuous and the mean is a continuous affine objective. A maximizing measure is either a feasible Dirac mass or a log-affine probability on a segment. Every feasible Dirac mass in this trimmed interval has location at most $1/2$. For small $\varepsilon$ the maximizer must therefore be a nondegenerate truncated exponential. Letting $\varepsilon\downarrow0$ gives the claimed bound; the reverse bound follows by inclusion.
+\end{proof}
+
+\begin{remark}
+Trimming is essential. On the full interval, the point mass at $1$ is feasible, has mean $1$, and would trivialize optimization over a weak closure containing atomic measures. It is not an admissible density. The theorem of Fradelizi--Gu\'edon also specifies partial-integral sign conditions for extreme points; our argument needs only its forward reduction, not a claim that every truncated exponential is extreme.
+\end{remark}
+
+\begin{lemma}[Reflected sign pattern]\label{lem:shape}
+Any feasible truncated exponential with mean greater than $1/2$ has negative slope, straddles $1/2$, and has support $[a,b]$ with $a+b>1$. In centered coordinates, with $L=1-2a$ and $R=2b-1$, one has
+\[
+ 0<L<R\le1,\qquad D<0\text{ on }(0,L),\qquad D>0\text{ on }(L,R).
+\]
+\end{lemma}
+\begin{proof}
+A support wholly below $1/2$ cannot have mean above $1/2$, while one wholly above it has strictly positive voting advantage. Thus the support straddles $1/2$.
+
+For positive exponential slope, $D$ is positive on the overlap of the reflected supports. Away from the overlap only one branch remains, so either $D\ge0$ throughout, or its signs are positive then negative. In the second case let $c$ be the crossing and $r(x)=h_n(x)/x$. Since $r$ decreases,
+\[
+ \int_0^1h_nD=r(c)\int_0^1xD+\int_0^1x[r(x)-r(c)]D>0.
+\]
+The first term is positive by the mean assumption, and the second is nonnegative by the sign pattern. This excludes feasibility. For a uniform density, the unmatched tail has the same sign as the mean displacement, again giving positive advantage.
+
+A decreasing exponential has mean strictly below its support midpoint. Hence $a+b>1$. Both reflected branches are present for $0<x<L$, where the decreasing slope gives $D<0$; only the right branch remains for $L<x<R$, giving $D>0$.
+\end{proof}
+
+\section{A dilation theorem for finite budgets}\label{sec:dilation}
+
+The finite-budget endpoint reduction follows from a property stronger than ordinary decrease of $h_n(x)/x$.
+
+\begin{lemma}[Strict geometric concavity]\label{lem:geometric}
+For every $m\ge1$, $F_m(1-y)$ is strictly log-concave as a function of $\log y$ on $0<y<1$. Consequently, for $d>1$,
+\begin{equation}\label{eq:ratio}
+ r_d(x)=\frac{h_n(dx)}{d\,h_n(x)}
+       =\frac{F_m(1-d^2x^2)}{F_m(1-x^2)}
+\end{equation}
+strictly decreases for $0<x<1/d$ and extends continuously to zero at $x=1/d$.
+\end{lemma}
+\begin{proof}
+The recurrence $(j+1)a_{j+1}=(j+1/2)a_j$ and $c_m=(m+1/2)a_m$ give
+\begin{align}
+ (1-t)F_m'(t)&=\frac{F_m(t)+1}{2}-c_mt^m,\\
+ (1-t)F_m''(t)&=\frac32F_m'(t)-c_mmt^{m-1}.
+\end{align}
+Therefore
+\begin{align}\label{eq:positiveidentity}
+ K_m(t)&:=F_mF_m'+(1-t)\bigl((F_m')^2-F_mF_m''\bigr)\notag\\
+ &=\frac12F_m'+c_mt^{m-1}(mF_m-tF_m')>0,
+\end{align}
+because $F_m'>0$ and $mF_m-tF_m'=\sum_{j=1}^{m-1}(m-j)a_jt^j\ge0$.
+
+Define $E_m(y)=y\frac{d}{dy}\log F_m(1-y)$. Direct differentiation yields
+\[
+ E_m'(y)=-\frac{K_m(1-y)}{F_m(1-y)^2}<0.
+\]
+The logarithmic derivative of \eqref{eq:ratio} with respect to $\log(x^2)$ is $E_m(d^2x^2)-E_m(x^2)<0$, proving the ratio statement.
+\end{proof}
+
+\begin{theorem}[Endpoint saturation]\label{thm:endpoint}
+Every feasible exponential of mean greater than $1/2$ with right endpoint $b<1$ is dominated in mean by a feasible exponential with right endpoint~1. The new witness is strictly losing. Thus all thresholds in \eqref{eq:threshold} can be optimized over decreasing exponentials on $[a,1]$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:shape} and put $d=1/(2b-1)>1$. The affine change
+\[
+ Q'=\frac12+d\left(Q-\frac12\right)
+\]
+has right endpoint $1$ and a positive left endpoint since $a+b>1$. Its density remains a decreasing exponential, and its mean is $\mu'=1/2+d(\mu-1/2)>\mu$.
+
+For finite $n$, \eqref{eq:reflection} and Lemma~\ref{lem:geometric} give
+\[
+ \frac{A_n'-\mu'}d
+ =\int_0^R h_n(x)D(x)r_d(x)\,dx
+ <r_d(L)\int_0^R h_n(x)D(x)\,dx\le0.
+\]
+Strictness holds on positive-length intervals on both sides of $L$: $(r_d-r_d(L))D$ is negative there. For $n=\infty$, the dilation leaves $\Prob(Q>1/2)$ fixed while increasing the mean. Apply Proposition~\ref{prop:localization} to finish the reduction.
+\end{proof}
+
+\section{Scalar characterization and strict ordering}\label{sec:scalar}
+
+Fix the absolute exponential rate $s>0$, and define
+\begin{equation}\label{eq:H}
+ H_n(a,s)=\int_a^1\bigl(q-B_n(q)\bigr)e^{-sq}\,dq,
+ \qquad 0\le a\le\frac12,
+\end{equation}
+with the indicator replacing $B_n$ at infinity. The mean of the normalized exponential on $[a,1]$ is
+\begin{equation}\label{eq:mean}
+ M(a,s)=a+\frac1s-\frac{1-a}{e^{s(1-a)}-1}.
+\end{equation}
+
+\begin{proposition}[Unique active endpoint and attainment]\label{prop:scalar}
+For every $s>0$ and $n=3,5,\ldots,\infty$, there is a unique $a_n(s)\in(0,1/2)$ with $H_n(a_n(s),s)=0$. It uniquely maximizes the feasible mean at that fixed rate. Writing
+\[
+ \phi_n(s)=M(a_n(s),s),
+\]
+one has
+\begin{equation}\label{eq:scalaropt}
+ \mustar_n=\max_{s>0}\phi_n(s)>\frac12.
+\end{equation}
+The maximum is attained at a finite positive rate. The endpoint $a_n(s)$ strictly increases with~$s$.
+\end{proposition}
+\begin{proof}
+Reflection on $[0,1]$ gives $H_n(0,s)>0$, while $H_n(1/2,s)<0$. On the intervening open interval,
+\[
+ \partial_aH_n(a,s)=-\bigl(a-B_n(a)\bigr)e^{-sa}<0.
+\]
+There is exactly one zero. Smaller endpoints are feasible; larger ones are not. The normalized mean strictly increases when the lower endpoint increases, so the zero is the unique best endpoint.
+
+For this root distribution on $[a,1]$, $D$ has signs negative then positive at $L=1-2a$. Put $r=h_n/x$, which strictly decreases. Then
+\[
+ 0=\int h_nD=r(L)\int xD+\int x(r-r(L))D,
+\]
+and the last term is strictly negative. Thus $\phi_n(s)>1/2$.
+
+As $s\downarrow0$, any limiting endpoint must be a zero of the uniform loss integral. Its only zero in $[0,1/2]$ is $a=0$, because every uniform density on $[a,1]$ with $a>0$ has a positive unmatched right tail and strictly positive voting advantage. Hence $a_n(s)\to0$ and $\phi_n(s)\to1/2$. As $s\to\infty$,
+\[
+ \frac12<\phi_n(s)<a_n(s)+\frac1s<\frac12+\frac1s,
+\]
+so again $\phi_n(s)\to1/2$. Continuity follows from the implicit function theorem, since $\partial_aH_n\ne0$ at its root. This proves attainment and \eqref{eq:scalaropt}, using Theorem~\ref{thm:endpoint}.
+
+Finally, at an active root,
+\[
+ \partial_sH_n=-\int_a^1(q-1/2)\bigl(q-B_n(q)\bigr)e^{-sq}\,dq>0,
+\]
+where we subtracted $(1/2)H_n=0$. The integrand before the minus sign is negative except at isolated points. Therefore $a_n'(s)=-H_{n,s}/H_{n,a}>0$. The same argument applies at infinity.
+\end{proof}
+
+The absolute rate is important in this proposition. Fixing the normalized shape $s(1-a)$ while moving the endpoint changes the exponential rate and does not give the same immediate monotonicity proof.
+
+\begin{theorem}[Strict ordering and convergence]\label{thm:ordering}
+The thresholds satisfy
+\[
+ \frac12<\mustar_3<\mustar_5<\cdots<\mustar_n<\mustar_{n+2}<\mustar_\infty,
+ \qquad \lim_{n\to\infty,\ n\text{ odd}}\mustar_n=\mustar_\infty.
+\]
+\end{theorem}
+\begin{proof}
+For a feasible decreasing exponential of mean $\mu>1/2$, extend its density by zero and set $D_q(q)=f(q)-f(1-q)$ for $q>1/2$. The signs are negative then positive, with crossing $c=1-a$. Let $w(q)=q(1-q)$, $h=w(c)>0$, and
+\[
+ M_j=\int_{1/2}^1(2q-1)w(q)^jD_q(q)\,dq.
+\]
+Then $M_0=2\mu-1>0$, and \eqref{eq:increment} implies
+\[
+ A_{2j+1}-A_{2j-1}=\binom{2j-1}{j}M_j.
+\]
+Since $w$ strictly decreases on $(1/2,1)$,
+\begin{equation}\label{eq:strictmoment}
+ M_{j+1}-hM_j
+ =\int_{1/2}^1(2q-1)w(q)^j[w(q)-h]D_q(q)\,dq<0.
+\end{equation}
+A failure by budget $n$ requires a nonpositive increment among the increments through $n$. After that point every subsequent $M_j$ is strictly negative. Consequently that witness fails at all larger odd budgets and in the limit. Localization gives the weak threshold inequalities.
+
+Now take an attaining witness for $\mustar_n$, which exists by Proposition~\ref{prop:scalar} and satisfies $A_n=\mu$. Equation~\eqref{eq:strictmoment} gives $A_{n+2}<\mu$. Exponentially tilt the density by a small positive factor $e^{\varepsilon q}$. Its mean increases strictly, with derivative $\Var(Q)>0$, while continuity preserves strict loss at $n+2$. This proves $\mustar_{n+2}>\mustar_n$; another finite step and the weak bound by infinity give $\mustar_n<\mustar_\infty$.
+
+For convergence, start from an infinity-feasible density of mean above $1/2$ and truncate arbitrarily little mass from its upper endpoint above $1/2$. Removing a region where $g_\infty<0$ makes its loss strict, while changing the mean arbitrarily little. Dominated convergence $B_n(q)\to\ind\{q>1/2\}$ shows that all sufficiently large odd budgets lose for the truncated density. Taking suprema proves the limit.
+\end{proof}
+
+\begin{corollary}[Sharp all-budget guarantee]\label{cor:sharp}
+If $\mu\ge\mustar_\infty$, then $A_n>\mu$ for every finite odd $n\ge3$. For every target mean $\mu\in(1/2,\mustar_\infty)$ there is a log-concave density of that mean with $A_n<\mu$ for all sufficiently large odd~$n$.
+\end{corollary}
+\begin{proof}
+The first claim follows from $\mustar_n<\mustar_\infty$. For the second, take an attaining infinity witness and continuously truncate its upper endpoint until the target mean is reached. It is enough to remove mass above $1/2$, since truncation all the way to $1/2$ gives mean below $1/2$. The resulting density remains log-concave and has strictly positive limiting loss. Dominated convergence finishes the proof.
+\end{proof}
+
+\section{First-order convergence of the thresholds}\label{sec:asymptotic}
+
+The convergence in Theorem~\ref{thm:ordering} has a positive first-order coefficient. A useful feature of the argument is that it does not require a unique optimizer at infinity.
+
+\begin{lemma}[Beta threshold and local expansion]\label{lem:beta}
+For odd $n$, let $T_n\sim\operatorname{Beta}((n+1)/2,(n+1)/2)$. If $S_Q(t)=\Prob(Q>t)$, then
+\begin{equation}\label{eq:beta}
+ A_n=\E S_Q(T_n).
+\end{equation}
+For truncated exponentials $f_{a,s}$ on $[a,1]$, uniformly on compact parameter sets with $s>0$ and $a<1/2$,
+\begin{equation}\label{eq:betaexpansion}
+ A_n-\Ainf=\frac{s f_{a,s}(1/2)}{8(n+2)}+O(n^{-2}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The derivative of $B_n$ is the beta density in the statement, and both its CDF and $B_n$ vanish at zero. Therefore $B_n(q)=\Prob(T_n\le q)$; exchanging expectations proves \eqref{eq:beta}.
+
+The beta distribution is symmetric about $1/2$ and has central moments
+\begin{equation}\label{eq:betamoments}
+ \E(T_n-1/2)^2=\frac1{4(n+2)},\qquad
+ \E(T_n-1/2)^4=\frac3{16(n+2)(n+4)}.
+\end{equation}
+On a neighborhood of $1/2$, $S_Q''=-f_{a,s}'=s f_{a,s}$. A Taylor expansion and the vanishing odd central moments give the leading term in \eqref{eq:betaexpansion}.
+
+For uniformity, the compact parameter set keeps $a$ a fixed positive distance below $1/2$, and all derivatives of the exponential survival function are uniformly bounded nearby. Extend that analytic survival expression below the support. It differs from the true survival only when $T_n<a$, a beta tail bounded exponentially in $n$. The fourth moment in \eqref{eq:betamoments} bounds the Taylor remainder by $O(n^{-2})$ uniformly. 
+\end{proof}
+
+For a smooth general density the leading correction is $-f'(1/2)/[8(n+2)]$. Decreasing density near the decision boundary therefore produces a positive finite-budget correction to the unlimited accuracy. For an exponential the next fixed-parameter term can also be read from \eqref{eq:betamoments}:
+\[
+ A_n-\Ainf
+ =\frac{s f(1/2)}{8(n+2)}+
+ \frac{s^3 f(1/2)}{128(n+2)(n+4)}+O(n^{-3}),
+\]
+with an exponentially small support correction. Only the first term is needed for the threshold result.
+
+Let $a(s)=a_\infty(s)$, $\phi(s)=\phi_\infty(s)$, and $f_s=f_{a(s),s}$. Define
+\begin{equation}\label{eq:C}
+ C(s)=\frac{s f_s(1/2)[\phi(s)-a(s)]}{8a(s)}.
+\end{equation}
+Every factor is positive.
+
+\begin{proposition}[Expansion along the active curve]\label{prop:activeexpansion}
+Uniformly on every compact rate interval contained in $(0,\infty)$,
+\begin{align}\label{eq:aexpansion}
+ a_n(s)&=a(s)-\frac{s f_s(1/2)}{8a(s)f_s(a(s))(n+2)}+O(n^{-2}),\\
+ \phi_n(s)&=\phi(s)-\frac{C(s)}{n+2}+O(n^{-2}).\label{eq:phiexpansion}
+\end{align}
+\end{proposition}
+\begin{proof}
+For $L_\infty(a,s)=M(a,s)-\Ainf(a,s)$, differentiation with respect to the lower truncation endpoint gives, at the active root,
+\[
+ \partial_aM=f_s(a)[\phi(s)-a],\qquad
+ \partial_aL_\infty=-a f_s(a)<0.
+\]
+The second identity follows because $\partial_a\Ainf=f_s(a)\Ainf$ and $\Ainf=\phi$ at the root. By Lemma~\ref{lem:beta},
+\[
+ L_n(a,s)=L_\infty(a,s)-\frac{s f_{a,s}(1/2)}{8(n+2)}+O(n^{-2}).
+\]
+On a compact rate interval, $a(s)$ stays strictly between zero and $1/2$, and $|\partial_aL_\infty|$ is bounded away from zero. The implicit function theorem with this uniform perturbation yields \eqref{eq:aexpansion}. Composing with $M$ and using its endpoint derivative yields \eqref{eq:phiexpansion}.
+\end{proof}
+
+\begin{theorem}[Exact first-order threshold rate]\label{thm:rate}
+Let
+\[
+ \mathcal S=\operatorname*{arg\,max}_{s>0}\phi(s),\qquad
+ C_* =\min_{s\in\mathcal S} C(s).
+\]
+The set $\mathcal S$ is nonempty and compact, $C_*>0$, and
+\begin{equation}\label{eq:rate}
+ \mustar_\infty-\mustar_n=\frac{C_*}{n+2}+o(n^{-1})
+\end{equation}
+along odd $n$.
+\end{theorem}
+\begin{proof}
+Attainment and the limits of $\phi(s)$ at zero and infinity show that $\mathcal S$ is nonempty and compact in $(0,\infty)$. Continuity and positivity of \eqref{eq:C} give $C_*>0$.
+
+Let $s_n$ maximize $\phi_n$. By threshold convergence, their means eventually exceed $1/2+\delta$ for some $\delta>0$. Since $\phi_n(s_n)<1/2+1/s_n$, the rates are bounded above by $1/\delta$. They cannot tend to zero: if they did, a convergent subsequence of endpoints and dominated convergence would produce a uniform density on $[a,1]$ with mean above $1/2$ and zero limiting loss. Every such uniform density has strictly positive limiting advantage, a contradiction. Thus the rates lie in a common compact subinterval of $(0,\infty)$.
+
+The uniform expansion \eqref{eq:phiexpansion} implies that every limit point of $s_n$ belongs to $\mathcal S$. Evaluating at a point of $\mathcal S$ minimizing $C$ gives
+\[
+ \mustar_n\ge\mustar_\infty-\frac{C_*}{n+2}+O(n^{-2}).
+\]
+Conversely,
+\[
+ \mustar_n=\phi(s_n)-\frac{C(s_n)}{n+2}+O(n^{-2})
+ \le\mustar_\infty-\frac{C(s_n)}{n+2}+O(n^{-2}),
+\]
+and $\liminf C(s_n)\ge C_*$. The two bounds prove \eqref{eq:rate}.
+\end{proof}
+
+At the numerically identified stationary limiting optimizer,
+\begin{align*}
+ a&\approx0.29568855096689854445,&
+ s&\approx1.71053162419193725252,\\
+ \phi(s)&\approx0.57878796230648260092,&
+ C(s)&\approx0.35257934917227910458.
+\end{align*}
+The threshold enclosure below is global, but these parameter values and the displayed decimal for $C$ are numerical estimates. We do not assert uniqueness of the maximizing rate. The proven coefficient is the minimum over the full set $\mathcal S$, as in Theorem~\ref{thm:rate}. If uniqueness and a nondegenerate maximum were separately proved, standard smooth perturbation would improve the threshold remainder to $O(n^{-2})$.
+
+\section{A certified limiting threshold}\label{sec:certificate}
+
+This section distinguishes numerical optimization from a global certificate. The optimizer suggests where to examine the scalar function; the certificate independently covers the entire admissible parameter range with outward arithmetic.
+
+\subsection{A scalar positivity test}
+
+Write a decreasing exponential as $Q=a+dY$, where $d=1-a$, $Y$ has density proportional to $e^{-ky}$ on $[0,1]$, and $k=sd>0$. Define
+\begin{equation}\label{eq:shape}
+ m(k)=\E Y=\frac1k-\frac1{e^k-1},\quad
+ z=\frac{1/2-a}{d},\quad
+ T_k(z)=\frac{e^{-kz}-e^{-k}}{1-e^{-k}}.
+\end{equation}
+For mean above $1/2$, $0<z<m(k)<1/2$, and
+\begin{equation}\label{eq:Uk}
+ \mu=U_k(z):=\frac12+\frac{m(k)-z}{2(1-z)},\qquad \Ainf=T_k(z).
+\end{equation}
+The mean $U_k$ strictly decreases and is concave in $z$, whereas $T_k$ is convex. Also $T_k(m(k))\le1/2$: the CDF $G$ of $Y$ is concave, so Jensen's inequality gives $G(\E Y)\ge\E G(Y)=1/2$.
+
+Fix an upper candidate $u>1/2$, and put $r=2u-1$. If $m(k)\le r$, every admissible $z>0$ gives $U_k(z)<u$. If $m(k)>r$, the unique location where $U_k(z_u)=u$ is
+\begin{equation}\label{eq:zu}
+ z_u(k)=\frac{m(k)-r}{1-r}\in(0,m(k)).
+\end{equation}
+It is enough to prove $T_k(z_u)>u$. Indeed, if $T_k-U_k\le0$ at an earlier location $z\le z_u$, convexity of $T_k-U_k$ and its nonpositive value at $m(k)$ would imply a nonpositive value at $z_u$, a contradiction. After clearing a positive denominator, the scalar test is
+\begin{equation}\label{eq:Fu}
+ F_u(k):=e^{k(1-z_u(k))}-1-u(e^k-1)>0.
+\end{equation}
+
+For the chosen $u=0.57878796230649$, the tail $k\ge7$ is excluded by $m(k)<1/k\le1/7<r$. Thus only $0\le k\le7$ requires a computation, with $m(0)=1/2$ by continuity.
+
+\subsection{Global cover with a local curvature bound}
+
+The verifier uses two complementary enclosures. Outside $[1.1,1.3]$, it uses monotonicity of $m(k)$ and $T_k(z)$. The derivative identities
+\[
+ m'(k)=-\Var(Y)<0,\qquad
+ \partial_kT_k(z)=-\Cov\bigl(Y,\ind\{Y>z\}\bigr)\le0
+\]
+show that, on a rate interval $[\alpha,\beta]$, an upper bound
+\[
+ Z\ge\max\left\{0,\frac{m(\alpha)-r}{1-r}\right\}
+\]
+gives $T_k(z_u(k))\ge T_\beta(Z)$ whenever $m(k)>r$. It therefore suffices to certify
+\begin{equation}\label{eq:outercheck}
+ e^{\beta(1-Z)}-1>u(e^\beta-1).
+\end{equation}
+A failing interval is bisected until both children pass. This also covers the endpoint $k=0$ without evaluating the singular mean formula there.
+
+On $[1.1,1.3]$, second-order interval automatic differentiation proves $F_u''(k)\ge L>0$ on a complete subdivision. At the exact rational center
+\[
+ c=1.204747006851567866967933393812,
+\]
+strong convexity gives
+\begin{equation}\label{eq:strongconvex}
+ F_u(k)\ge F_u(c)+F_u'(c)(k-c)+\frac L2(k-c)^2
+ \ge F_u(c)-\frac{F_u'(c)^2}{2L}.
+\end{equation}
+Outward bounds make the last expression strictly positive. This avoids an extremely fine monotone subdivision near the minimum while still certifying the entire local interval.
+
+\begin{table}[htbp]
+\centering
+\caption{Verified quantities for the global upper certificate. All decimals passed to the verifier are exact rational decimals.}\label{tab:certificate}
+\begin{tabular}{@{}lr@{}}\toprule
+Quantity & Verified value \\\midrule
+Upper candidate $u$ & $0.57878796230649$ \\
+Integer fixed-point scale & $10^{60}$ \\
+Shape range requiring subdivision & $[0,7]$ \\
+Outer accepted intervals / maximum depth & $250\,/\,13$ \\
+Curvature accepted intervals / maximum depth & $517\,/\,10$ \\
+Uniform curvature lower bound $L$ & $>0.0200096461061$ \\
+Local lower bound in \eqref{eq:strongconvex} & $>1.8052194885\times10^{-14}$ \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A strictly feasible rational witness}
+
+For the lower bound take the exact decimals
+\[
+ a=0.295688550966898,\qquad s=1.710531624191937,
+\]
+and density proportional to $e^{-sq}$ on $[a,1]$. With $d=1-a$, direct integration gives
+\begin{equation}\label{eq:witness}
+ \mu=a+\frac1s-\frac d{e^{sd}-1},\qquad
+ \Ainf=\frac{e^{s/2}-1}{e^{sd}-1}.
+\end{equation}
+The same outward arithmetic proves
+\begin{align*}
+ 0.57878796230648223413065754640931
+ &<\mu\\
+ &<0.57878796230648223413065754640932,
+\end{align*}
+and
+\[
+ 3.8310523405\times10^{-16}<\mu-\Ainf<3.8310523407\times10^{-16}.
+\]
+Thus the witness is strictly feasible and exceeds the stated lower endpoint. Combined with the global exclusion of means at least $u$ and attainment, this proves \eqref{eq:certified}.
+
+The certificate does not rely on a floating-point optimum, a local solver's success flag, or an unproved unique maximizer. The supplied program terminates with an error if any interval is unresolved. Appendix~\ref{app:arithmetic} describes the arithmetic rules, and the reproducibility package contains the complete short implementation and its output.
+
+\section{Numerical finite-budget illustration}\label{sec:numerics}
+
+Table~\ref{tab:finite} reports scalar numerical optima from \eqref{eq:scalaropt}. At each rate the unique endpoint was solved by bracketed root finding. The loss integral used Gauss--Legendre quadrature split at $1/2$; a logarithmic rate scan located candidate maxima, which were refined by scalar optimization. The implementation and machine-readable output accompany this draft.
+
+These calculations reproduce and refine the qualitative finite-budget pattern in the supplied research notes. Theorem~\ref{thm:ordering}, rather than the plotted points, proves strict ordering. The finite entries are numerical estimates without global interval certificates. The limiting threshold has the independent certificate of Section~\ref{sec:certificate}.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite-budget numerical threshold estimates and candidate parameters for density proportional to $e^{-sq}$ on $[a,1]$. The final row shows a numerical optimizer; its threshold additionally has the global enclosure \eqref{eq:certified}.}\label{tab:finite}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Budget $n$ & Threshold estimate & Left endpoint $a$ & Rate $s$ \\\midrule
+3 & 0.539028506 & 0.189357 & 1.027921 \\
+5 & 0.546220057 & 0.202023 & 1.044449 \\
+7 & 0.551119240 & 0.211725 & 1.069661 \\
+11 & 0.557469289 & 0.225909 & 1.125129 \\
+21 & 0.565274695 & 0.246695 & 1.245964 \\
+31 & 0.568947634 & 0.258257 & 1.333871 \\
+51 & 0.572452532 & 0.270666 & 1.444588 \\
+101 & 0.575451121 & 0.282262 & 1.561723 \\
+301 & 0.577634718 & 0.291002 & 1.657021 \\
+501 & 0.578090811 & 0.292849 & 1.677905 \\
+1001 & 0.578437400 & 0.294258 & 1.694017 \\
+3001 & 0.578670661 & 0.295209 & 1.704981 \\
+10001 & 0.578752725 & 0.295545 & 1.708861 \\
+$\infty$ & 0.578787962 & 0.295689 & 1.710532 \\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{../figures/thresholds.pdf}{\includegraphics[width=\linewidth]{../figures/thresholds.pdf}}{\fbox{\parbox{0.9\linewidth}{Finite thresholds increase toward the certified limit $0.57878796230648\ldots$. The asymptotic gap has order $1/n$.}}}
+\caption{Numerical finite-budget thresholds and their approach to the limiting threshold. The endpoint reduction and strict ordering are proved analytically; the finite numerical values remain estimates.}\label{fig:thresholds}
+\end{figure}
+
+The scale is relevant even at moderate budgets. The worst-case single-call threshold is approximately $53.90\%$ for three votes and $56.53\%$ for 21 votes, whereas the universal threshold across all finite odd budgets is about $57.8788\%$. A larger budget demands a higher mean for a guarantee uniform over all log-concave difficulty laws. This statement concerns a worst-case guarantee across distributions, not a recommendation to reduce the budget for every individual model.
+
+\section{Interpretation, limitations, and further questions}\label{sec:discussion}
+
+\paragraph{Using a mean-based guarantee.}
+If the assumptions hold and a valid lower confidence bound for single-call accuracy on the target question distribution exceeds $0.57878796230649$, the same confidence statement certifies improvement over one call at every finite odd budget of at least three. One straightforward design uses one randomized call per independently sampled labeled question and a one-sided binomial confidence bound. Testing many budgets is unnecessary for this particular guarantee because the mathematical conclusion is simultaneous in budget. The inference still depends on the distributional and conditional-independence assumptions.
+
+\paragraph{The role of dependence.}
+Shared question difficulty already creates marginal dependence between correctness indicators. That is permitted: independence is required after conditioning on $Q$. Additional dependence can invalidate strict improvement. If every repeated response copies the first correctness draw, all budgets tie at any mean. The theorem therefore does not justify reuse of correlated trajectories, deterministic repetitions, or an unexamined shared-randomness protocol.
+
+\paragraph{Binary aggregation and answer labels.}
+For answer plurality, equivalent correct outputs must be pooled consistently before the binary lower bound applies. Splitting aliases of the same correct answer across labels can break that comparison. Even with correct pooling, plurality can succeed without a strict correct majority, so its exact gain depends on the distribution of wrong labels. Correctness counts alone cannot determine that extra contribution \cite{liu2026}. A mean threshold for binary voting does not establish an effect of reinforcement learning on plurality.
+
+\paragraph{Shape restriction and atoms.}
+Log-concavity is a mathematical condition on the latent distribution of $Q$, not a consequence of a high benchmark accuracy. A histogram of finite correctness counts is a noisy, discrete observation of that distribution. Concentrated mass near zero and one, benchmark mixtures, and finite task sets may fall outside the density model. Atomic laws are excluded deliberately: allowing the point mass at one as a feasible extremizer would change the threshold definition.
+
+\paragraph{What remains open.}
+We have not proved uniqueness of the scalar optimizer at any budget, nor supplied global interval certificates for the finite numerical optima. Appendix~\ref{app:finitecert} gives a direct certified-search route using the monotone active endpoint. Exact fixed-mean worst-case losses are another problem: fixing the mean adds a constraint, so the one-constraint localization argument used here does not identify those extremizers. Robust guarantees under quantified departures from log-concavity or conditional independence would make the theorem easier to apply to empirical systems. Cost-aware budget selection also requires information beyond the one-call comparison.
+
+\paragraph{Reproducibility and verification status.}
+The package includes the numerical scalar optimizer, the original coarse certificate, the refined integer certificate, its output, and plotting inputs. The refined certificate uses only JavaScript integer arithmetic and no external numerical library. Numerical finite-budget results are labeled as estimates throughout. Analytical proofs and code were cross-checked during preparation, but this draft has not undergone independent peer review. No training run, empirical shape validation, or uniquely identified limiting optimizer is claimed.
+
+\paragraph{AI assistance and attribution.}
+This draft was prepared for Souparna Majumder from the supplied voting notes, including the earlier threshold formulation, numerical searches, and rational witness. ChatGPT assisted with mathematical derivations, proof checks, literature triage, numerical and interval computations, and manuscript preparation. An author list and submission decisions remain for human determination. The machine-assisted checks are evidence for review, not a substitute for independent mathematical assessment.
+
+\appendix
+\section{Outward arithmetic in the certificate}\label{app:arithmetic}
+
+Every interval endpoint is an integer representing a rational multiple of $P^{-1}$, with $P=10^{60}$. Addition is exact. Multiplication takes the minimum and maximum of all four endpoint products and rounds outward after division by $P$. Reciprocal reverses endpoints and rounds outward; intervals containing zero are rejected. Signed floor division is implemented explicitly, so negative intermediate derivatives are also enclosed correctly.
+
+For $0\le x\le7$, the exponential is bounded by its Taylor polynomial through degree 100. Each recurrence is rounded downward for the lower sum and upward for the upper sum. The remaining tail is at most twice the first omitted term, since all subsequent term ratios are at most $7/102<1/2$. Negative arguments, when needed by interval evaluation, are handled by reciprocation. These rules give rational lower and upper bounds without floating-point rounding assumptions.
+
+Second-order interval jets store a function value and its first two derivatives. Product, reciprocal, and exponential jets use the ordinary exact chain rules, for example
+\[
+ (fg)''=f''g+2f'g'+fg'',\qquad
+ (f^{-1})''=2(f')^2f^{-3}-f''f^{-2},\qquad
+ (e^f)''=e^f\bigl(f''+(f')^2\bigr),
+\]
+with every elementary operation enclosed outward. Interval dependence can enlarge the bounds, but cannot invalidate them. Subdivision reduces that overestimation until the curvature test passes.
+
+The outer and curvature trees cover their initial closed intervals without gaps. The program refuses to certify if a box remains unresolved at its depth limit. At the rational center, an upper bound for $|F_u'|$ and a lower bound for $F_u''$ are substituted into \eqref{eq:strongconvex}. The lower witness is evaluated separately from the upper cover using \eqref{eq:witness}. The receipt records the coverage counts and final enclosing intervals.
+
+\section{A route to finite-budget global certificates}\label{app:finitecert}
+
+Proposition~\ref{prop:scalar} supplies a particularly simple monotone bound. On a rate interval $[\alpha,\beta]$, the endpoint increases with $s$, while $M(a,s)$ increases with $a$ and decreases with $s$. Thus
+\begin{equation}\label{eq:finitebound}
+ \phi_n(s)\le M(a_n(\beta),\alpha),\qquad \alpha\le s\le\beta.
+\end{equation}
+The decrease in rate follows from $\partial_sM=-\Var(Q)<0$. At $\alpha=0$, use the continuous uniform value $M(a,0)=(1+a)/2$.
+
+A validated upper bracket for $a_n(\beta)$ therefore yields a validated interval upper bound for $\phi_n$. Its root can be enclosed using the strict sign change of $H_n(a,\beta)$ in $a$. For fixed finite $n$, $q-B_n(q)$ is a polynomial, so its exponential integral can be evaluated by outward arithmetic or validated quadrature. Any proposed upper threshold $u>1/2$ needs only the finite rate interval
+\[
+ 0\le s\le\frac1{u-1/2},
+\]
+because $\phi_n(s)<1/2+1/s$ excludes the remaining tail. Adaptive subdivision with \eqref{eq:finitebound}, together with a rational strictly feasible lower witness, can give finite-budget enclosures. This appendix establishes the correctness of that route; it does not present such enclosures as completed calculations.
+
+\begin{thebibliography}{9}
+\bibitem{fg2004}
+M. Fradelizi and O. Gu\'edon.
+\newblock The extreme points of subsets of $s$-concave probabilities and a geometric localization theorem.
+\newblock \emph{Discrete \& Computational Geometry}, 31:327--335, 2004.
+\newblock \href{https://doi.org/10.1007/s00454-003-2868-y}{doi:10.1007/s00454-003-2868-y}.
+
+\bibitem{chen2024}
+L. Chen, J. Davis, B. Hanin, P. Bailis, I. Stoica, M. Zaharia, and J. Zou.
+\newblock Are more LLM calls all you need? Towards the scaling properties of compound AI systems.
+\newblock \emph{Advances in Neural Information Processing Systems}, 37, 2024.
+\newblock \href{https://arxiv.org/abs/2403.02419}{arXiv:2403.02419}.
+
+\bibitem{liu2026}
+Y. Liu.
+\newblock When can voting help, hurt, or change course? Exact structure of binary test-time aggregation.
+\newblock 2026. \href{https://arxiv.org/abs/2605.05592}{arXiv:2605.05592}.
+\end{thebibliography}
+\end{document}

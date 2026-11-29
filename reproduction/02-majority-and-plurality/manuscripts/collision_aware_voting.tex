@@ -1,0 +1,644 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Hyp}{\operatorname{Hypergeom}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\title{What correctness counts reveal about plurality voting:\\exact diagnostics and sharp collision bounds}
+\author{Prepared for Souparna Majumder\thanks{Research draft developed with substantial assistance from ChatGPT (OpenAI), including proof development, literature review, code, and exposition. Authorship is to be determined by the human research team. The results have undergone internal computational and proof checks, but have not received independent external peer review.}}
+\date{25 November 2026 \quad Research draft}
+\hypersetup{pdftitle={What correctness counts reveal about plurality voting: exact diagnostics and sharp collision bounds},pdfsubject={AI-assisted research draft, 25 November 2026},pdfkeywords={majority voting, plurality, log-concavity, exact inference}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Repeated-answer evaluation often retains correctness counts while discarding the identities of wrong answers. Those counts determine recorded-pool binary-majority scores and oracle coverage, but generally leave deployed plurality accuracy unidentified. We quantify the missing information. For three votes, plurality's gain over one call is exactly $q(1-q)[q-(1-q)t]$, where $q$ is per-call correctness and $t$ is the conditional wrong-answer collision probability. For five votes, the rescue above binary majority depends additionally on the third and fourth power sums of the wrong-answer distribution. Our main theorem gives the exact sharp range of this rescue at fixed $q,t$ and an optional answer-alphabet cap. A mixed cubic--quartic extremum argument identifies the minimizing near-uniform distribution and the maximizing one-heavy distribution. We also give exact finite-pool estimators, a tie-aware occupancy algorithm, and sharp bounds when only correctness counts remain.
+
+Two public-data reanalyses show why these distinctions matter. In a 500-question base/RL checkpoint comparison, the binary voting-gain interaction at three calls is $-1.490$ percentage points, while the sharp plurality interaction interval from the available counts is $[-6.575,0.545]$ points. The checkpoint with higher one-call accuracy remains stronger in absolute binary accuracy. In a separate dataset containing 5,300 recorded answer pools and 265,000 calls, three-vote binary accuracy falls below one-call accuracy by $0.292$ points, whereas actual answer plurality improves by $1.189$ points. The latter analysis is descriptive because pools overlap across cases and runners. The paper contributes exact evaluation diagnostics and sharp collision bounds; it does not claim that the general importance of wrong-answer concentration, or adverse RL/voting interactions, is new.
+\end{abstract}
+
+\section{Introduction}
+Sampling an answer, discovering a correct answer among several samples, and selecting the most frequent answer are different statistical tasks. A correctness indicator records only whether a response matches the gold answer. It does not record whether two incorrect responses agree with each other. That distinction is immaterial to oracle pass@$k$, but essential to plurality voting. When incorrect responses fragment across many labels, a correct answer can win without receiving a majority of all votes. When the same incorrect answer recurs, the same correctness rate can produce a much weaker plurality.
+
+This issue becomes especially important in comparisons between a base model and a model trained with reinforcement learning from verifiable rewards (RLVR). An improvement in one-call accuracy is an absolute checkpoint advantage. A change in the additional gain supplied by voting is an interaction. Neither quantity can be inferred from the other. Moreover, the interaction depends on the actual aggregation rule: binary majority over gold correctness indicators is an offline diagnostic, whereas deployed self-consistency normally votes over normalized answer identities.
+
+The underlying concerns are established in the literature. Liu gives exact structure for binary voting curves and explicitly shows that per-question correctness does not identify multiclass plurality~\cite{liu}. Li and Li prove that merging wrong identities cannot improve plurality and study state-dependent recoverability~\cite{lili}. Althoubi measures wrong-answer collisions and minority-correct rescue under a reasoning toggle~\cite{althoubi}. Williams, Tureci, and Narasimhan study RLVR together with answer voting and show that concentrating a training budget can weaken the final vote in their experiments~\cite{williams}. Consequently, a paper whose central claim was simply ``wrong answers can agree'' or ``RL can reduce voting gains'' would add little.
+
+We instead ask a narrower operational question: \emph{What is identifiable from a retained correctness count, what additional information does one wrong-answer collision statistic provide, and what remains uncertain even then?} The answer is exact at three calls and admits a sharp interval at five. These small budgets are useful because the required quantities can be estimated without Monte Carlo resampling, and because their algebra isolates the mechanism that larger-budget studies often summarize only qualitatively.
+
+Our contributions are as follows.
+\begin{enumerate}
+\item We derive exact three- and five-vote rescue identities under uniformly random modal tie-breaking. The three-vote identity gives a necessary and sufficient per-question criterion for improvement over one call.
+\item We prove sharp five-vote rescue bounds at fixed correctness probability and wrong-answer pair-collision probability. The proof treats a mixed cubic--quartic objective directly; separate bounds on its power sums would not establish the result because their coefficients have opposite signs.
+\item We provide exact subset estimators and a general tie-aware occupancy algorithm for recorded pools, together with sharp identification bounds when wrong labels are missing. We keep the population i.i.d. target separate from the finite-pool, without-replacement target.
+\item We reanalyze a public correctness-only RL comparison and a separate public answer-distribution dataset. The first illustrates unresolved plurality identification despite a precise binary interaction; the second shows an observed sign reversal between binary and plurality gains without requiring new model inference.
+\end{enumerate}
+
+All population results below are conditional on a fixed question and a specified response protocol. They do not assume log-concavity of difficulty across questions. A separate line of work on log-concave binary-majority thresholds concerns within-model guarantees and does not determine any cross-checkpoint plurality interaction.
+
+\section{Protocol, targets, and notation}
+\label{sec:setup}
+Fix a question and an answer-normalization rule. Pool all equivalent correct answers into one label, indexed by zero. Let its probability be $q$, and let wrong-label probabilities be $p_1,p_2,\ldots$, with
+\[
+ w=1-q,\qquad p_i=wr_i,\qquad \sum_i r_i=1,
+ \qquad s_j=\sum_i r_i^j,\qquad t=s_2.
+\]
+The conditional wrong-answer distribution $r$ is needed only when $0<q<1$. Endpoint cases $q=0,1$ are immediate. The quantity $t$ is the probability that two independently sampled wrong answers have the same normalized label. It is a collision statistic, not a correctness rate or a measure of dependence between calls.
+
+For $k$ independent draws, let $P_k(q,r)$ denote the probability that plurality selects the correct label. A tie among $h$ modal labels gives each label probability $1/h$. For odd $k$, define
+\[
+ B_k(q)=\Prob\{\Bin(k,q)>k/2\},\qquad
+ R_k(q,r)=P_k(q,r)-B_k(q).
+\]
+A strict correct majority always wins plurality under the pooling rule, so $R_k\geq0$. We call $R_k$ the \emph{rescue}: correct selection in a batch lacking a strict correct majority, with fractional credit for ties.
+
+For a distribution over questions, average these quantities after computing them within each question. Denote the resulting accuracies for checkpoint $m$ by $A_m^B(k)$ and $A_m^P(k)$. For two checkpoints, indexed by 0 and 1, define
+\begin{align}
+ \Delta^G(k)&=A_1^G(k)-A_0^G(k),\\
+ I^G(k)&=[A_1^G(k)-A_1^G(1)]-[A_0^G(k)-A_0^G(1)],
+ \qquad G\in\{B,P\}.
+ \label{eq:interaction}
+\end{align}
+Here $\Delta^G(k)$ is an absolute accuracy advantage, whereas $I^G(k)$ is a difference in incremental voting gains. They satisfy
+\begin{equation}
+ I^P(k)=I^B(k)+\E R_{1,k}-\E R_{0,k},
+ \label{eq:interaction-rescue}
+\end{equation}
+because $R_1=0$. A negative $I^B(k)$ therefore says nothing decisive about the sign of $I^P(k)$ until the difference in rescue is known or bounded.
+
+Invalid responses require an explicit policy. Treating every invalid response as one shared wrong label, assigning distinct labels to different invalid strings, and dropping invalid responses define different voting procedures. Our empirical answer-distribution analysis retains the source's shared invalid label. It consumes a call and participates as a wrong answer in the vote.
+
+\section{Exact diagnostics at three and five votes}
+\label{sec:identities}
+\begin{proposition}[Three-vote identity]
+\label{prop:three}
+For $0<q<1$ and any finite or countable wrong-label distribution,
+\begin{align}
+ R_3(q,r)&=qw^2(1-t), \label{eq:r3}\\
+ P_3(q,r)-q&=qw\,[q-wt]. \label{eq:gain3}
+\end{align}
+Thus three-vote plurality improves on a single call for this question if and only if $q>(1-q)t$.
+\end{proposition}
+\begin{proof}
+The only rescue pattern has exactly one correct response and two different wrong labels. Its probability is $3qw^2(1-t)$. All three labels then tie, giving the correct answer one-third credit. Adding this rescue to $B_3(q)=3q^2-2q^3$ and subtracting $q$ gives~\eqref{eq:gain3}.
+\end{proof}
+
+The comparison in~\eqref{eq:gain3} has a useful interpretation: the correct probability is compared with the probability of a size-biased wrong label, $wt$. Diffuse errors lower this competing probability. A binary aggregation corresponds to $t=1$ and recovers the threshold $q>1/2$. With $L$ equally probable wrong labels, the criterion becomes $q>1/(L+1)$. The latter is the condition that the correct label is more probable than each wrong label, but this equivalence is special to the uniform wrong distribution.
+
+Averaging~\eqref{eq:gain3} gives $\E[qw(q-wt)]$, not a formula in only $\E q$ and $\E t$. Question difficulty and wrong-answer concentration may covary. Reporting their marginal averages therefore discards information needed even at three votes.
+
+\begin{proposition}[Five-vote identity]
+\label{prop:five}
+Under the same assumptions,
+\begin{equation}
+\begin{split}
+ R_5(q,r)={}&10q^2w^3\left(1-\frac32t+\frac12s_3\right)\\
+ &+qw^4\left(1-6t+3t^2+8s_3-6s_4\right).
+\end{split}
+\label{eq:r5}
+\end{equation}
+\end{proposition}
+\begin{proof}
+If exactly two responses are correct, the three wrong responses are all distinct with probability $1-3t+2s_3$, contain exactly one pair with probability $3(t-s_3)$, and all agree with probability $s_3$. Their respective rescue credits are $1$, $1/2$, and $0$. Multiplying the resulting credit $1-3t/2+s_3/2$ by $\binom52q^2w^3$ gives the first term.
+
+If exactly one response is correct, it can win only when the four wrong responses are all distinct. The resulting five-way tie gives one-fifth credit. Newton's identities give
+\[
+ \Prob\{\text{four wrong draws all distinct}\}
+ =24e_4(r)=1-6t+3t^2+8s_3-6s_4,
+\]
+where $e_4$ is the fourth elementary symmetric polynomial. Multiplication by $5qw^4/5$ gives the second term. No other nonmajority pattern can rescue the correct label.
+\end{proof}
+
+\subsection{Pair collisions do not identify five-vote accuracy}
+Take
+\[
+ r=(1/2,1/2,0),\qquad r'=(2/3,1/6,1/6).
+\]
+Both have $t=1/2$. They give exactly the same three-vote plurality accuracy at every $q$, and the same oracle pass@$k$ at every budget. Nevertheless,
+\begin{equation}
+ P_5(q,r')-P_5(q,r)=\frac{5}{18}q^2(1-q)^3>0.
+ \label{eq:counterexample}
+\end{equation}
+At $q=2/5$, both have $P_3=0.424$, while $P_5$ is $0.44704$ and $0.45664$, respectively. Thus correctness plus pair collisions can leave a practically visible five-vote ambiguity. This example is more specific than the established fact that correctness alone does not identify plurality~\cite{liu}; the next section characterizes the entire sharp interval at five votes.
+
+\section{Sharp five-vote bounds at fixed pair collision}
+\label{sec:sharp}
+The feasible wrong-label set with at most $L$ labels is
+\[
+ \mathcal D_{L,t}=\left\{r\in[0,1]^L:
+ \sum_{i=1}^Lr_i=1,\ \sum_{i=1}^Lr_i^2=t\right\},
+ \qquad L\geq2,\quad \frac1L\leq t\leq1.
+\]
+Zeros permit smaller supports. For $t<1$, put $\ell=\lceil1/t\rceil$ and define two canonical vectors, padded with zeros where necessary:
+\begin{align}
+ r^{-}(t)&=(\underbrace{a,\ldots,a}_{\ell-1},b,0,\ldots,0),
+ \label{eq:nearuniform}\\
+ a&=\frac{1+\sqrt{(\ell t-1)/(\ell-1)}}{\ell},\qquad
+ b=\frac{1-\sqrt{(\ell-1)(\ell t-1)}}{\ell},\notag\\
+ r^{+}_L(t)&=(A,\underbrace{B,\ldots,B}_{L-1}),
+ \label{eq:oneheavy}\\
+ A&=\frac{1+\sqrt{(L-1)(Lt-1)}}{L},\qquad
+ B=\frac{1-\sqrt{(Lt-1)/(L-1)}}{L}.\notag
+\end{align}
+At reciprocal $t=1/\ell$, $r^{-}$ is uniform on $\ell$ labels. At $t=1$, define both vectors as $(1,0,\ldots,0)$. These shapes are classical in extremal problems for probability power sums and R\'enyi entropy~\cite{sakai,harremoes}. The issue here is whether they remain optimal for the particular \emph{difference} of two power sums in~\eqref{eq:r5}.
+
+\begin{theorem}[Sharp collision-conditioned rescue interval]
+\label{thm:sharp}
+For every $0<q<1$, every $r\in\mathcal D_{L,t}$ satisfies
+\begin{equation}
+ R_5(q,r^{-}(t))\ \leq\ R_5(q,r)\ \leq\ R_5(q,r^{+}_L(t)).
+ \label{eq:sharp}
+\end{equation}
+Both endpoints are attained. The same extremizing shapes work for every $q\in(0,1)$. For unrestricted finite or countable alphabets and fixed $0<t<1$, the lower endpoint remains attained and the sharp upper supremum is
+\begin{equation}
+\begin{split}
+ R_{5,\mathrm{sup}}(q,t)={}&10q^2w^3\left(1-\frac32t+\frac12t^{3/2}\right)\\
+ &+qw^4\left(1-6t+8t^{3/2}-3t^2\right).
+\end{split}
+\label{eq:sharp-infty}
+\end{equation}
+The supremum is approached as one wrong-label mass tends to $\sqrt t$ and the remaining mass is distributed over increasingly many small labels. For $0<t<1$, it is not attained by a countable probability vector. At $t=1$, rescue is zero.
+\end{theorem}
+
+A useful feature of the theorem is that it gives an interval whose width is caused solely by missing higher-order occupancy information. It is not a sampling confidence interval. If $q,t$ themselves are estimated, their statistical uncertainty must be propagated separately. Figure~\ref{fig:collision} illustrates the bounds.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.96\linewidth]{../figures/collision_bounds.pdf}
+\caption{Five-vote rescue and its sharp range at fixed wrong-answer pair collision. The bounds concern independent population draws. Their width describes residual ambiguity after $q$ and $t$ are known, not estimation error.}
+\label{fig:collision}
+\end{figure}
+
+\subsection{The mixed cubic--quartic extremum lemma}
+
+\begin{lemma}
+\label{lem:quartic}
+Let $\alpha,\beta>0$ satisfy $3\alpha>4\beta$. On $\mathcal D_{L,t}$, the function
+\[
+ F(r)=\alpha\sum_i r_i^3-\beta\sum_i r_i^4
+\]
+is minimized by $r^{-}(t)$ and maximized by $r^{+}_L(t)$.
+\end{lemma}
+\begin{proof}
+The feasible set is compact and nonempty, so global extrema exist. Work first at a nonuniform extremum, restricting to the relative interior of its positive support. The gradients of $\sum r_i$ and $\sum r_i^2$ are independent there. With $f(x)=\alpha x^3-\beta x^4$, Lagrange multipliers therefore give
+\begin{equation}
+ f'(x)=3\alpha x^2-4\beta x^3=\lambda+2\nu x
+ \label{eq:stationary}
+\end{equation}
+for every positive coordinate $x$.
+
+If three distinct positive coordinate values occurred, they would be the three roots of the cubic in~\eqref{eq:stationary}. Their sum would be $3\alpha/(4\beta)>1$. Each occurs at least once in a probability vector, whose entire coordinate sum is one. This is impossible. Thus a nonuniform extremum has exactly two positive values, say $a>b>0$.
+
+Subtracting their stationarity equations gives
+\[
+ 2\nu=3\alpha(a+b)-4\beta(a^2+ab+b^2).
+\]
+Consequently the diagonal second derivatives of the Lagrangian satisfy
+\begin{align}
+ f''(a)-2\nu&=(a-b)[3\alpha-4\beta(2a+b)],
+ \label{eq:hess-a}\\
+ f''(b)-2\nu&=-(a-b)[3\alpha-4\beta(a+2b)].
+ \label{eq:hess-b}
+\end{align}
+If the smaller value $b$ occurred at least twice, a direction adding to one such coordinate and subtracting from another would be tangent to both constraints. Since $a+2b\leq1$, its second variation is strictly negative by~\eqref{eq:hess-b}. This contradicts local minimality. Thus a minimum has a single small positive coordinate and all other positive coordinates equal to a larger value. If its support size is $\ell$, solving the two constraints yields~\eqref{eq:nearuniform}. Positivity of its small coordinate requires
+\[
+ 1/\ell<t<1/(\ell-1),
+\]
+which fixes $\ell=\lceil1/t\rceil$. A uniform extremum can occur only at $t=1/\ell$ and gives the same formula. This exhausts the possible global minima.
+
+Likewise, if the larger value $a$ occurred at least twice at a maximum, the corresponding exchange direction would have strictly positive second variation by~\eqref{eq:hess-a}, because $2a+b\leq1$. Hence a nonuniform maximum has one large coordinate and equal smaller positive coordinates. It remains essential to show that it uses the full available support: a stationary candidate on a smaller face alone does not establish a global maximum.
+
+Suppose such a maximum had an unused zero coordinate. From~\eqref{eq:stationary},
+\[
+ \lambda=ab[4\beta(a+b)-3\alpha]<0.
+\]
+Introduce a new coordinate $\epsilon>0$ and adjust one $a$ coordinate and one $b$ coordinate to preserve both constraints. The implicit function theorem applies because $a\ne b$. Differentiating the constraints at $\epsilon=0$ shows that the directional derivative of $F$ is $-\lambda>0$, contradicting maximality.
+
+The remaining boundary possibility is a vector uniform on $\ell<L$ positive coordinates. Here $t=1/\ell$ and $\ell\geq2$ unless $t=1$. Set $u=1/\ell$. Introduce a new coordinate $\epsilon$, reduce each old coordinate by $\epsilon/\ell$, and additionally change two old coordinates by $+d$ and $-d$, where
+\[
+ d^2=\frac{\epsilon}{\ell}-\frac{\epsilon^2(1+1/\ell)}2.
+\]
+For sufficiently small positive $\epsilon$, all coordinates remain nonnegative and both constraints are preserved exactly. Taylor expansion gives
+\[
+ F(r_{\epsilon})-F(r)
+ =\epsilon u^2(3\alpha-8\beta u)+O(\epsilon^2)>0,
+\]
+since $u\leq1/2$ and $3\alpha>4\beta$. This also excludes a maximum on a smaller support. Therefore the maximum has full support $L$ and one large coordinate. Solving the constraints yields~\eqref{eq:oneheavy}. At $t=1$, the only feasible shape is a unit mass, completing the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+At fixed $q,t$, equation~\eqref{eq:r5} is a constant plus
+\[
+ qw^3\bigl[(8-3q)s_3-6w s_4\bigr].
+\]
+Apply Lemma~\ref{lem:quartic} with $\alpha=8-3q$ and $\beta=6w$; its strict condition is $3\alpha-4\beta=15q>0$. This proves~\eqref{eq:sharp}.
+
+As $L\to\infty$ with $t$ fixed, the coordinates of $r_L^+$ satisfy $A\to\sqrt t$, $B\to0$, $s_3\to t^{3/2}$, and $s_4\to t^2$. Substitution gives~\eqref{eq:sharp-infty}. For a countable distribution, truncate its tail and merge the omitted mass into one coordinate. Its collision, third power sum, and fourth power sum converge to those of the original distribution. The finite-alphabet bounds pass to the limit because the displayed envelopes are continuous, including at reciprocal values of $t$. The lower vector has finite support, so its endpoint remains attained.
+
+For strict nonattainment of the upper endpoint, take any countable distribution with $0<t<1$. It has at least two positive coordinates. If it is not locally maximal under perturbations of finitely many coordinates at fixed sum and collision, a finite perturbation already increases $F$. Otherwise the same stationarity and second-variation argument applies to every finite group containing two unequal positive coordinates; there can be only one large positive value and a common smaller positive value. Such a common value cannot occur infinitely often in a probability vector. A finite nonuniform vector can be improved by adding a new small coordinate as above. A finite uniform vector is improved by the uniform-boundary perturbation. Thus no countable vector attains the unrestricted supremum.
+\end{proof}
+
+\subsection{What the proof does and does not establish}
+The canonical shapes themselves are established mathematical objects~\cite{sakai,harremoes}. Our direct lemma is needed because a negative coefficient on $s_4$ prevents combining separate sharp bounds on $s_3$ and $s_4$ term by term. The theorem establishes a specialized sharp interval for five-vote plurality, not a new general theory of entropy extrema. It also does not say that collision alone orders all larger-budget plurality accuracies; equation~\eqref{eq:counterexample} already excludes identification at five, and state-conditioned transfers can behave differently from a comparison starting at an empty vote state~\cite{lili}.
+
+\section{Structural comparisons and missing-label identification}
+\label{sec:structural}
+\subsection{Balancing wrong probabilities}
+The following specialization of classical multinomial majorization is useful for interpreting the sharp bounds. It concerns changing the wrong-answer distribution at fixed budget, rather than increasing the budget.
+
+\begin{proposition}[Schur concavity of plurality in wrong probabilities]
+\label{prop:schur}
+For fixed $q$ and positive integer $k$, $P_k(q,r)$ is Schur-concave in the finite wrong-label probability vector $r$, under uniform modal tie-breaking. A balancing transfer between two wrong-label probabilities cannot decrease accuracy. Hence concentration on one wrong label minimizes accuracy, and a uniform wrong distribution maximizes it at a fixed alphabet size.
+\end{proposition}
+\begin{proof}
+Condition on the correct count $j$, every wrong-label count except a chosen pair, and the total $s$ assigned to that pair. Its first count has law $\Bin(s,\theta)$, where $\theta$ is the first probability divided by the fixed pair total. For fixed conditioned counts, let $h(a,s-a)$ be the correct label's fractional winning credit.
+
+The function $h$ is symmetric in the pair and nondecreasing as their integer counts are balanced. An integer transfer from $a\geq b+2$ to $(a-1,b+1)$ cannot raise the wrong maximum. If the correct label was already tied for the maximum, the transfer can only remove a competing tie and cannot create a new one. All other changes either preserve credit or allow a previously losing correct label to win.
+
+Thus $h$ is a nonnegative linear combination of indicators of central intervals $[u,s-u]$. For each such interval,
+\begin{align*}
+ \frac{d}{d\theta}\Prob\{u\leq\Bin(s,\theta)\leq s-u\}
+ =s\bigl[&\Prob\{\Bin(s-1,\theta)=u-1\}\\
+         &-\Prob\{\Bin(s-1,\theta)=s-u\}\bigr]\leq0
+\end{align*}
+when $\theta\geq1/2$. The indices are reflections about $(s-1)/2$. Hence balancing a pair increases expected credit. Pairwise balancing characterizes majorization, giving the result. The cases $j=0$ and an already strict correct majority are constant-credit cases.
+\end{proof}
+
+Splitting a wrong identity into sublabels also cannot reduce credit for any realized sample, by the same maximum-and-tie comparison. This overlaps with established wrong-identity coarsening results~\cite{lili}; the proposition provides a self-contained treatment for our uniform tie convention. General Schur-concavity principles for multinomial laws are classical~\cite{marshall}. Neither result asserts that $P_k$ is monotone in $k$ for every $q,r$.
+
+\subsection{Sharp bounds when all wrong identities are missing}
+Suppose a recorded pool has $N$ responses, of which $c$ are correct. Select a uniform $k$-subset without replacement. Its correct count is $J\sim\Hyp(N,c,k)$. Write $\widehat P_k$ for the exact average plurality credit over these subsets. An answer-label assignment is a partition of the $N-c$ wrong response indices into wrong labels.
+
+\begin{theorem}[Correctness-only identification]
+\label{thm:countsonly}
+For every odd $k\leq N$,
+\begin{equation}
+ L_k(c):=\Prob(J>k/2)
+ \ \leq\ \widehat P_k\ \leq\
+ U_k(c):=\Prob(J\geq2)+\frac1k\Prob(J=1).
+ \label{eq:countsonly}
+\end{equation}
+Both endpoints are attained by fixed assignments of labels to the recorded pool, simultaneously across all subset budgets. The lower assignment makes all wrong responses identical; the upper makes every wrong response a distinct label.
+\end{theorem}
+\begin{proof}
+A strict correct majority wins under every wrong-label assignment. If all wrong responses share one label and $k$ is odd, it is also necessary, proving the lower endpoint. If $J=0$, correct selection is impossible. If $J=1$, the largest possible correct credit is $1/k$: it requires all $k-1$ wrong responses to have different labels. If $J\geq2$, the largest credit is one, achieved whenever all wrong responses are distinct. Assigning unique wrong labels to the entire pool realizes these conditions for every subset at once.
+\end{proof}
+
+The population analogue replaces $J$ by $\Bin(k,q)$. On a countable i.i.d. answer alphabet, its upper endpoint is generally a supremum reached only in a diffuse limit. The finite-pool upper endpoint is attained because different recorded wrong responses can be assigned distinct labels. This difference is one reason the two targets should not be silently interchanged.
+
+For two checkpoints, average~\eqref{eq:countsonly} within each checkpoint before subtracting opposite endpoints. The resulting sharp advantage interval is
+\begin{equation}
+ [\overline L_{1,k}-\overline U_{0,k},\
+   \overline U_{1,k}-\overline L_{0,k}],
+ \label{eq:gapbounds}
+\end{equation}
+and the interaction interval subtracts the observed one-call advantage. These are identification intervals conditional on the recorded correctness pools. They have no nominal confidence level. Without restrictions coupling wrong-label partitions across questions or checkpoints, both endpoints are simultaneously achievable.
+
+\section{Exact estimation from recorded answer histograms}
+\label{sec:estimation}
+\subsection{Finite-pool target and population interpretation}
+Let $c$ be the pooled correct count and $v_1,\ldots,v_L$ the wrong-label counts in a recorded pool, with $W=\sum_i v_i$ and $N=c+W$. The exact subset score is
+\[
+ \widehat P_k=\binom Nk^{-1}\sum_{S:\,|S|=k}h(S),
+\]
+where $h$ is one for a unique correct winner, fractional for a correct modal tie, and zero otherwise. This is a deterministic function of the recorded pool. If the $N$ responses were independently generated from one conditional response distribution, it is also a U-statistic satisfying $\E\widehat P_k=P_k$. The claim of unbiasedness follows because every subset of distinct indices has the same distribution as $k$ fresh independent draws.
+
+This is the same subset-estimation principle that underlies the familiar unbiased pass@$k$ estimator~\cite{chen2021}. Here the subset kernel evaluates tie-aware plurality. No estimator raises an estimated correctness rate to a power. Mixed protocols, adaptive sampling, or dependent draws still permit the exact finite-pool interpretation, but generally invalidate the fresh-i.i.d.-draw interpretation.
+
+\begin{proposition}[Exact rescue estimators]
+\label{prop:estimators}
+With the above notation, and $N\geq k$,
+\begin{align}
+ \widehat R_3
+ &=\frac{c\left[W(W-1)-\sum_i v_i(v_i-1)\right]}{N(N-1)(N-2)},
+ \label{eq:est3}\\
+ \widehat R_5
+ &=\frac{\displaystyle
+ \binom c2\left[e_3(v)+\frac12\sum_i\binom{v_i}{2}(W-v_i)\right]
+ +\frac c5 e_4(v)}{\binom N5}.
+ \label{eq:est5}
+\end{align}
+Here $e_j(v)$ denotes an elementary symmetric polynomial in the wrong counts. These are the exact uniform-subset rescue scores, and are unbiased for $R_3,R_5$ under conditional i.i.d. pool generation.
+\end{proposition}
+\begin{proof}
+For three responses, choose one correct response and two wrong responses from different labels, then credit one third of that subset. Their number is $c e_2(v)$. Using $2e_2(v)=W^2-\sum_i v_i^2$ and dividing by $3\binom N3$ yields~\eqref{eq:est3}.
+
+For five responses and two correct choices, the number of all-distinct wrong triples is $e_3(v)$. A triple with a pair of label $i$ and a different singleton has $\binom{v_i}{2}(W-v_i)$ choices and receives half credit. With one correct choice, all four wrong labels must differ, producing $c e_4(v)$ subsets with one-fifth credit. Dividing by $\binom N5$ proves~\eqref{eq:est5}. The U-statistic argument above gives unbiasedness.
+\end{proof}
+
+The elementary symmetric terms can be computed in one pass over the histogram: initialize $e_0=1$, $e_1=\cdots=e_4=0$, and for each count $v_i$ update $e_j\leftarrow e_j+v_i e_{j-1}$ in decreasing order of $j$. Thus both estimators take linear time in the number of wrong labels.
+
+\subsection{General-budget occupancy calculation}
+For fixed correct count $j\geq1$, define the bivariate polynomial
+\begin{equation}
+ G_i(z,u;j)=
+ \sum_{a=0}^{\min(v_i,j-1)}\binom{v_i}{a}z^a
+ +\ind_{\{v_i\geq j\}}\binom{v_i}{j}z^j u.
+ \label{eq:generating}
+\end{equation}
+Terms with more than $j$ occurrences of any wrong label are excluded because they defeat the correct label. The exponent of $u$ counts wrong labels tying the correct count. Therefore
+\begin{equation}
+ \widehat P_k=\binom Nk^{-1}
+ \sum_{j=1}^{\min(c,k)}\binom cj
+ [z^{k-j}]\int_0^1\prod_iG_i(z,u;j)\,du.
+ \label{eq:dp}
+\end{equation}
+Indeed, a monomial $u^h$ receives integral $1/(h+1)$, exactly its modal tie credit. Dynamic programming retains only $z$ degrees at most $k-j$ and feasible tie counts. Integer coefficients and rational final divisions permit exact arithmetic for moderate pools. The implementation in the reproducibility package includes this algorithm and tests it against explicit subset enumeration.
+
+\subsection{Do not substitute incompatible empirical moments}
+Theorem~\ref{thm:sharp} concerns independent draws from a probability vector. The finite-pool score draws without replacement. Substituting $\widehat q=c/N$ and an unbiased collision ratio into the population bounds does not give exact bounds for $\widehat R_5$. If an empirical categorical distribution is used for illustration, the corresponding with-replacement collision is $\sum_i(v_i/W)^2$, and that is a different target. The unbiased conditional pair-collision ratio $\sum_i v_i(v_i-1)/[W(W-1)]$ also cannot simply be multiplied by empirical powers of $q$ without bias correction.
+
+Equations~\eqref{eq:est3}--\eqref{eq:est5} avoid this problem. Appendix~\ref{app:finitebound} supplies a valid continuous-relaxation bound for the finite-pool score itself. Its possible failure of integer attainability is explicitly separated from the sharp population theorem.
+
+\section{A correctness-only RL checkpoint comparison}
+\label{sec:rl}
+\subsection{Data and target}
+We reanalyze the public reproduction audit of the Limit of RLVR study~\cite{reproduction,yue}. The audit compares Qwen2.5-7B Base with Qwen-2.5-7B-SimpleRL-Zoo on the same 500 MATH500 problems, using 128 completions per problem and checkpoint, formed from four seeds with 32 completions each. The published protocol uses a zero-shot \texttt{qwen-boxed} prompt, temperature $0.6$, top-$p$ $0.95$, and a maximum of 16,384 generated tokens. The source records 39,291 base successes and 49,877 RL successes out of 64,000 calls per checkpoint. Our local count table matches those totals and all 500 paired identifiers.
+
+The released audit supports per-question correctness counts but does not expose the normalized wrong-answer identities needed here. Therefore our directly observed voting curve is the uniform-subset \emph{binary} curve. At odd $k\leq127$, each question contributes the exact hypergeometric tail $\Prob\{\Hyp(128,c,k)>k/2\}$. The plurality interval is supplied by Theorem~\ref{thm:countsonly}; no answer labels are imputed.
+
+For uncertainty over a question-resampling estimand, we bootstrap whole paired question rows, retaining both checkpoints and their recorded pools together. We use 20,000 multinomial bootstrap replicates with seed 20261125. Pointwise intervals are percentile intervals. A supplementary family band uses the 95th percentile of the maximum absolute centered bootstrap deviation, standardized by the original question-level standard error, over all 63 budgets $k=3,5,\ldots,127$. This is an approximate bootstrap simultaneous band, not an exact finite-sample confidence statement. It does not measure training-seed variability, benchmark replication, or the uncertainty due to unobserved wrong identities.
+
+\begin{table}[tb]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$k$ & \shortstack{Base binary\\(\%)} & \shortstack{RL binary\\(\%)} & \shortstack{RL advantage\\(pp)} & $I^B(k)$ (pp) & \shortstack{Pointwise 95\%\\interval (pp)}\\
+\midrule
+1   &61.392&77.933&16.541&0&---\\
+3   &63.238&78.289&15.051&$-1.490$&$[-2.093,-0.885]$\\
+5   &63.838&78.355&14.517&$-2.023$&$[-2.916,-1.125]$\\
+31  &64.420&78.331&13.911&$-2.630$&$[-4.288,-0.937]$\\
+127 &64.100&78.200&14.100&$-2.441$&$[-4.608,-0.213]$\\
+\bottomrule
+\end{tabular}
+\caption{Exact recorded-pool binary voting scores and paired question-bootstrap intervals for the interaction. ``pp'' denotes percentage points. The large absolute RL advantage and the negative incremental interaction answer different questions.}
+\label{tab:rlbinary}
+\end{table}
+
+\subsection{Binary gains and unidentified plurality}
+Table~\ref{tab:rlbinary} shows a one-call RL advantage of $16.541$ points. Binary voting improves both checkpoints at three calls, by $1.846$ points for the base checkpoint and $0.356$ points for RL. Their difference is $I^B(3)=-1.490$ points. The RL checkpoint nevertheless remains much stronger in absolute binary accuracy. Its binary advantage is still $13.911$ points at 31 calls.
+
+The centered bootstrap band at $k=3$ is $[-2.181,-0.800]$ points and at $k=31$ is $[-4.572,-0.687]$ points. It excludes zero for every odd budget from 3 through 103. At $k=127$, the pointwise interval excludes zero but the simultaneous band, $[-4.965,0.084]$ points, does not. This distinction prevents a pointwise scan from being described as an automatically simultaneous result.
+
+\begin{table}[tb]
+\centering
+\begin{tabular}{rrr}
+\toprule
+$k$ & Sharp plurality advantage interval (pp) & Sharp plurality interaction interval (pp)\\
+\midrule
+3   & $[9.966,17.085]$   & $[-6.575,0.545]$\\
+5   & $[2.833,19.089]$   & $[-13.708,2.548]$\\
+7   & $[-0.969,20.412]$  & $[-17.510,3.872]$\\
+31  & $[-11.459,25.537]$ & $[-28.000,8.997]$\\
+127 & $[-16.000,27.905]$ & $[-32.541,11.364]$\\
+\bottomrule
+\end{tabular}
+\caption{Identification from correctness counts alone. These intervals are sharp for the recorded-pool target and unrestricted wrong-label assignments. They are not confidence intervals.}
+\label{tab:rlid}
+\end{table}
+
+The plurality identification intervals in Table~\ref{tab:rlid} resolve a different question. At three calls, RL has higher absolute plurality accuracy for every compatible wrong-label assignment: the lower endpoint of the advantage is approximately $9.966$ points. Yet the incremental plurality interaction can be negative or positive. At seven calls even the ordering of absolute plurality accuracy is no longer identified from correctness counts alone. More precise binary estimation cannot remove this ambiguity.
+
+Equation~\eqref{eq:interaction-rescue} gives a direct break-even diagnostic. At $k=3$, a difference in rescue $\E R_{\mathrm{RL},3}-\E R_{\mathrm{base},3}$ greater than approximately $1.490$ points would reverse the estimated interaction sign. The corresponding break-even value at $k=31$ is approximately $2.630$ points. These are point-estimate thresholds, not confidence bounds. Since the released pools omit wrong identities, we cannot determine on which side of either threshold the checkpoints lie.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.96\linewidth]{../figures/rl_interaction.pdf}
+\caption{The RL comparison separates binary interaction uncertainty from plurality identification uncertainty. A negative binary interaction can coexist with a large absolute checkpoint advantage and an unresolved plurality interaction.}
+\label{fig:rl}
+\end{figure}
+
+\subsection{Scope of the checkpoint comparison}
+The original RLVR work emphasizes oracle pass@$k$~\cite{yue}, and the public reproduction audit reports that statistic. Our binary curve is a reanalysis of its per-question counts; it is not the source paper's deployed plurality curve. The observed checkpoint contrast cannot establish a general causal effect of all RLVR algorithms. Model training, generation protocol, question mix, and retained information all affect its interpretation.
+
+Equal call budgets also do not imply equal inference costs. The audit reports average generated lengths of approximately 606 tokens for base and 685 for RL. A token-budget comparison requires a prespecified allocation or stopping policy and per-call token data; it cannot be reconstructed from correctness counts alone. An exploratory headroom-normalized binary gain at $k=3$ is 4.782\% of remaining error for base and 1.613\% for RL, but this transformation does not identify answer plurality or establish a mechanism.
+
+\section{Direct plurality analysis of public answer distributions}
+\label{sec:ding}
+\subsection{Dataset, label policy, and audit}
+A separate public release by Ding contains normalized answer histograms and case metadata for 5,300 recorded pools, each containing 50 responses, on AIME and GPQA Diamond~\cite{ding,dingdata}. There are 265,000 calls, 394 unique cases, and 53 anonymous runners. Model/protocol cells include GPT-4.1, GPT-4.1-mini, and GPT-4.1-nano under zero-shot prompting, and GPT-4.1-mini under chain-of-thought prompting. The release is licensed CC BY 4.0.
+
+We join answer distributions to metadata one-to-one, preserve source gold labels and normalized answer identities, and count all positive-frequency histogram entries. Every pool sums to 50; gold labels are consistent across repeated cases. The pools contain 95,226 correct calls and 11,590 calls labeled \texttt{\_UNPARSEABLE\_}. We retain this invalid category as one shared wrong label. This is a transparent, conservative grouping choice within the specified protocol, not a claim that all parsing failures are semantically equivalent.
+
+The audit identified 30 rows whose auxiliary ``majority answer'' field was not a mode of the stored histogram, all associated with one runner. We therefore compute every plurality score from the histogram itself rather than trusting that field. We also distinguish positive-frequency labels from zero-frequency placeholders, which occur in 485 rows. The release has 220 full-pool modal ties, including 29 in which the gold label is tied, further motivating an explicit tie rule.
+
+The primary estimand is an equally weighted average over recorded pools within each benchmark/model/prompt cell. As a secondary weighting, we first average pools within a case and cell and then weight unique cases equally. We do not treat the 5,300 rows as independent questions: cases overlap across runners and protocols, and there are heterogeneous generation conditions. Runners used their own prompt wording, and exact backend snapshots and generation timestamps were not logged. Accordingly, the reported results are descriptive finite-pool scores without i.i.d.-row confidence intervals. They are not a replication of the RL checkpoint comparison in Section~\ref{sec:rl}.
+
+\subsection{Binary and plurality gains have different signs}
+We compute $\widehat P_3$ and $\widehat P_5$ exactly from~\eqref{eq:est3}--\eqref{eq:est5}, adding the exact binary hypergeometric score. Across all equally weighted recorded pools,
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Target & Accuracy (\%) & Gain over one call (pp) & Rescue above binary (pp)\\
+\midrule
+One call &35.934&---&---\\
+Binary, $k=3$ &35.642&$-0.292$&---\\
+Plurality, $k=3$ &37.123&$+1.189$&1.481\\
+Binary, $k=5$ &35.545&$-0.390$&---\\
+Plurality, $k=5$ &38.041&$+2.107$&2.497\\
+\bottomrule
+\end{tabular}
+\end{center}
+The difference is not an approximation error: both scores are exact averages over the same recorded-pool subsets. It is the rescue contribution from wrong answers occupying different labels. The global average mixes benchmark and model cells and should not be interpreted as a standalone benchmark score; its role is to display the aggregate mechanism. Table~\ref{tab:ding} gives the separate cells.
+
+\begin{table}[tb]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Benchmark & Model/protocol & Pools & \shortstack{One\\call} & \shortstack{Binary\\3} & \shortstack{Plurality\\3} & \shortstack{Plurality\\5}\\
+\midrule
+AIME &4.1 / ZS&450&12.302&11.891&13.299&14.273\\
+AIME &4.1-mini / CoT&425&37.544&37.683&39.884&41.894\\
+AIME &4.1-mini / ZS&1325&25.989&25.879&27.470&28.786\\
+AIME &4.1-nano / ZS&450&16.316&15.947&17.931&19.674\\
+\midrule
+GPQA D.&4.1 / ZS&450&47.373&47.324&47.801&47.984\\
+GPQA D.&4.1-mini / CoT&425&54.965&54.858&56.615&57.372\\
+GPQA D.&4.1-mini / ZS&1325&49.192&48.706&49.882&50.268\\
+GPQA D.&4.1-nano / ZS&450&38.498&37.611&39.302&39.588\\
+\bottomrule
+\end{tabular}
+\caption{Descriptive exact subset accuracy, in percent, with equal recorded-pool weights within each cell. All model names have prefix GPT-. ZS means zero-shot, CoT means chain-of-thought, and GPQA D. means GPQA Diamond. Overlapping pools are not treated as independent observations.}
+\label{tab:ding}
+\end{table}
+
+Three-vote binary accuracy is below one-call accuracy in seven of the eight cells. Three- and five-vote answer plurality exceed one-call accuracy in every cell. This contrast validates the practical relevance of distinguishing the targets; it does not establish that plurality will improve on every future question distribution.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.96\linewidth]{../figures/plurality_validation.pdf}
+\caption{Observed rescue in public answer histograms. Binary and answer-plurality gains are computed on the same recorded pools under the same subset budgets. The analysis is descriptive because cases and runners overlap.}
+\label{fig:validation}
+\end{figure}
+
+\subsection{Sensitivity and numerical verification}
+All 5,300 rows satisfy the exact order $\widehat B_k\leq\widehat P_k\leq U_k$ for $k=3,5$. We independently checked the closed-form estimators against the general occupancy dynamic program on 82 selected row-budget pairs; equality holds in exact rational arithmetic. Separate small-pool tests compare the dynamic program and both rescue formulas against explicit enumeration of every subset.
+
+Removing the 30 rows with inconsistent auxiliary mode metadata leaves 5,270 pools. The changes in any cell's three- and five-vote plurality gains are at most $0.027$ and $0.048$ percentage points, respectively. Removing every row of the implicated runner leaves 5,200 pools; the corresponding gain changes are at most $0.033$ and $0.061$ points. Equal-case weighting and both exclusions retain positive three- and five-vote plurality gains in all eight cells. Full sensitivity tables accompany the code.
+
+These checks support the arithmetic and the stated finite-pool conclusions. They do not independently validate the source's answer parser, every gold label, runner adherence to the generation protocol, or independence of generation calls. Those are separate sources of measurement and generalization uncertainty.
+
+\section{Relation to prior work and implications}
+\label{sec:discussion}
+\subsection{The contribution is a sharp diagnostic, not a new generic failure mode}
+Liu's binary aggregation analysis already distinguishes binary correctness from multiclass plurality and gives examples showing that equal correctness rates can yield different plurality accuracies~\cite{liu}. Li and Li establish wrong-label coarsening and state-dependent competition~\cite{lili}. Althoubi directly uses wrong-answer pair collisions and rescue in an empirical reasoning comparison~\cite{althoubi}. Williams and coauthors already investigate RLVR with deployed answer voting~\cite{williams}. These results rule out broad novelty claims about error concentration or RL/voting mismatch.
+
+Cordero-Encinar and Duncan~\cite{cordero} develop certificates of agreement with the terminal mode and exact multinomial calculations. Their modal-consistency target differs from gold correctness and from the without-replacement recorded-pool target studied here.
+
+Our central addition is the exact collision-conditioned five-vote interval and its proof through the mixed cubic--quartic lemma. The three-vote identity identifies the precise conditional product that must be estimated; the five-vote theorem quantifies the remaining ambiguity from higher-order collision information. The associated subset estimators make both quantities auditable from retained answer histograms. Established probability-vector extremizers~\cite{sakai,harremoes} provide the relevant mathematical context, while our lemma proves that their simultaneous optimality persists for the particular signed combination required by voting.
+
+\subsection{Evaluation practice}
+For a future matched base/RL experiment, the useful minimal record is a question identifier, checkpoint and seed, normalized answer identity, correctness, parse status, and generated-token count. A blinded label identifier can preserve occupancy information if raw strings cannot be released. Correctness counts alone permanently discard the information needed for actual plurality; no later statistical refinement can recover it without assumptions.
+
+A suitable primary diagnostic is $k=3$, because the rescue is exactly identifiable from one wrong-answer pair-collision statistic and can be estimated without subset Monte Carlo. A larger prespecified budget, such as $k=31$, should then measure the deployment objective. Both checkpoints should use matched questions, prompting, decoding, normalization, and tie conventions. Reporting $A(1)$, $A^P(k)$, $I^P(k)$, pass@$k$, and token costs prevents an incremental interaction from being mistaken for an absolute model ranking. A second model family or benchmark and a held-out question set are necessary before attributing a robust effect to a training procedure.
+
+The present results do not justify training directly to lower collision alone. Lower collision can result from changing correctness, the invalid-answer policy, answer normalization, or the distribution of hard questions. In a partially observed vote state, the same probability redistribution can have different effects depending on the current rival counts~\cite{lili}. A training objective must therefore specify the eventual selection procedure, its budget, and the correctness reward; an isolated diversity statistic is not a substitute.
+
+\subsection{Limitations and open problems}
+The exact population identities assume conditional independent sampling and correct pooling of all equivalent correct outputs. If synonymous correct outputs are split, a strict correctness majority can fail to produce a correct label plurality, invalidating the lower-bound argument. The finite-pool estimators remain exact for the observed labels, but their interpretation changes with normalization. Dependent or adaptive generation also changes the population target.
+
+Our sharp theorem concerns five votes and a single collision constraint. Extending it to larger budgets introduces more occupancy patterns and higher power sums. The corresponding objectives need not have the same extremizers. Closed-form integer-sharp bounds with only correctness and pair-collision counts retained are another distinct problem; Appendix~\ref{app:finitebound} gives a valid continuous relaxation and an exact finite dynamic program, but does not identify closed-form integer extremizers. Finally, the RL comparison still lacks wrong-label histograms. It provides a clear reason to collect them, not a completed test of that checkpoint pair's plurality interaction.
+
+\section*{Reproducibility and data provenance}
+All reported computations are deterministic except the explicitly seeded paired-question bootstrap and numerical falsification checks. The package includes exact plurality routines, exhaustive small-pool checks, the 500-question analysis, per-pool descriptive results for the answer-distribution dataset, sensitivity tables, and source hashes. No new model generations or GPU training were performed for this draft.
+
+The RL count source is the public audit repository at commit \texttt{7d4ba4179288953b3b5c\allowbreak 7f333a83a3557de5b3f3}; the source JSON was generated on 14 August 2026~\cite{reproduction}. No explicit repository license was found at that revision; upstream materials are not assigned a new license here. The Ding source is pinned to commit \texttt{daa16cf0da38d6a4acb4\allowbreak cc30400959ba9bb41d01} and is CC BY 4.0~\cite{dingdata}. Derived files preserve its attribution. Our modifications decode and join the released files, recompute modes from counts, flag inconsistent auxiliary fields, and add the exact subset metrics and sensitivity analyses. Complete file hashes and transformation details appear in the accompanying audit.
+
+\appendix
+\section{Collision-informed bounds for the finite-pool target}
+\label{app:finitebound}
+The population theorem must not be applied directly to the without-replacement score. There is, however, a related finite-pool relaxation. Define raw count power sums $S_j=\sum_i v_i^j$. Expanding the elementary symmetric polynomials in~\eqref{eq:est5} gives
+\begin{equation}
+ \binom N5\widehat R_5
+ =C_0(c,W,S_2)+\frac c{120}\left([5(c-1)+8W]S_3-6S_4\right),
+ \label{eq:finitequartic}
+\end{equation}
+where
+\begin{equation}
+\begin{split}
+ C_0(c,W,S_2)={}&\frac{\binom c2}{12}
+ [2W^3-3W^2+3(1-W)S_2]\\
+ &+\frac c{120}[W^4-6W^2S_2+3S_2^2].
+\end{split}
+\label{eq:finiteconstant}
+\end{equation}
+To verify this expansion, use
+\[
+ e_3(v)+\frac12\sum_i\binom{v_i}{2}(W-v_i)
+ =\frac{2W^3-3W^2+3(1-W)S_2+S_3}{12}
+\]
+and $24e_4=W^4-6W^2S_2+3S_2^2+8WS_3-6S_4$.
+
+For $W>0$, write $r_i=v_i/W$ and $t=S_2/W^2$. At fixed $c,W,S_2$, the varying part of~\eqref{eq:finitequartic} is a positive multiple of
+\[
+ [5(c-1)+8W]s_3-6W s_4.
+\]
+Its coefficients satisfy $3\alpha-4\beta=15(c-1)$. For $c\geq2$, Lemma~\ref{lem:quartic} applies directly; for $c=1$, the inequalities extend by continuity from $\alpha+\epsilon$. For $c=0$ or $W=0$, rescue is zero. Thus substituting $S_j=W^j s_j(r^-)$ and $S_j=W^j s_j(r_L^+)$ into~\eqref{eq:finitequartic} gives valid lower and upper bounds for the exact recorded-pool rescue. They can be intersected with $[0,U_5-L_5]$.
+
+These endpoints solve a continuous relaxation of integer label counts. Unless the canonical vectors multiplied by $W$ have integer coordinates, the bounds need not be attained by any recorded pool. This distinction prevents a valid relaxation from being mislabeled integer-sharp.
+
+For completeness, exact integer endpoints can instead be computed by a finite dynamic program. Let
+\[
+ K=\sum_i\binom{v_i}{2},\quad S_2=W+2K,\quad
+ \psi(v)=[5(c-1)+8W]v^3-6v^4.
+\]
+For a partition of $W$ into positive integer label counts with total pair count $K$, define $D_-(w,j)$ and $D_+(w,j)$ as the minimum and maximum sum of $\psi$ over counts totaling $w$ and collision pairs totaling $j$. Initialize $D_\pm(0,0)=0$ and mark other empty states infeasible. Then
+\begin{equation}
+ D_\pm(w,j)=\underset{\substack{1\leq v\leq w\\\binom v2\leq j}}{\operatorname{ext}_\pm}
+ \left\{D_\pm\left(w-v,j-\binom v2\right)+\psi(v)\right\},
+ \label{eq:integerdp}
+\end{equation}
+where $\operatorname{ext}_-$ is minimum and $\operatorname{ext}_+$ is maximum over feasible states. Duplicate orderings of the same partition do not affect either extremum. Substitution of $D_\pm(W,K)$ into~\eqref{eq:finitequartic} yields exact integer-sharp rescue bounds. A label-cap constraint is handled by an additional count-of-labels dimension. This algorithm is separate from the closed-form population result and requires no unobserved answer identities beyond $c,W,K$.
+
+\section{Computational checks and a reusable implementation}
+\label{app:checks}
+The population identities were checked against exhaustive ordered-sequence enumeration in 64 random cases with up to four wrong labels, across $k=3,5$. The maximum floating-point discrepancy was $9.44\times10^{-15}$. The sharp five-vote interval was then tested on 3,800 random probability vectors with 2--20 wrong labels and against 1,150 successful constrained numerical optimizations over 3--8 labels and a grid of correctness and collision values. The largest numerical violation was $2.87\times10^{-13}$, consistent with the optimization tolerance. These are falsification checks; the global mathematical guarantee is the analytic proof in Section~\ref{sec:sharp}.
+
+The exact recorded-pool implementation uses Python's arbitrary-precision integers and \texttt{fractions.Fraction}. Its core functions accept a list whose first entry is the pooled correct count and whose remaining entries are wrong-label counts:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Function & Returned target\\
+\midrule
+\texttt{binary\_pool(counts,k)} & Strict-correct-majority subset score\\
+\texttt{rescue3\_pool(counts)} & Exact three-vote rescue\\
+\texttt{rescue5\_pool(counts)} & Exact five-vote rescue\\
+\texttt{plurality\_pool(counts,k)} & Exact uniform-tie plurality score\\
+\bottomrule
+\end{tabular}
+\end{center}
+The general plurality function supports even as well as odd budgets. The binary function always means strict majority; the rescue identities in this paper concern odd budgets. Sixty small-pool exact checks cover every subset budget in selected pools, including no correct answers, all correct answers, repeated wrong labels, and distinct wrong labels. An additional 82 exact comparisons validate the low-budget formulas against the general dynamic program on the public answer distributions.
+
+The finite-pool mixed-quartic expansion was checked on 1,065 integer count vectors with $W\leq12$ and $c\in\{0,1,2,5\}$. The integer-extremum dynamic program was independently checked against complete partition enumeration in 1,055 cases, including a three-label cap, with exact agreement. The implementation is \texttt{finite\_collision\_bounds.py}; its input collision count is $K=\sum_i\binom{v_i}{2}$, not a plug-in probability.
+
+For the 500-question analysis, the attached count table has SHA-256
+\begin{center}\footnotesize
+\texttt{59a955070030a9de8b402572c3599510da897de071e832990733a436efe543c1}.
+\end{center}
+The source answer-distribution Parquet file has SHA-256
+\begin{center}\footnotesize
+\texttt{a4303eddab350fbc8d0f46b53906c72c405c48d713042016282c57af30e3f85b}.
+\end{center}
+Hash checks establish the analyzed bytes, not the correctness of the upstream data collection.
+
+\begin{thebibliography}{99}
+\bibitem{liu}
+Yi Liu. \emph{When Can Voting Help, Hurt, or Change Course? Exact Structure of Binary Test-Time Aggregation}. arXiv:2605.05592, version 2, 2026. \url{https://arxiv.org/abs/2605.05592v2}.
+
+\bibitem{lili}
+Shaoang Li and Jian Li. \emph{From Discovery to Decision: Finite-Budget Recoverability in LLM Voting}. arXiv:2610.01014, 2026. \url{https://arxiv.org/abs/2610.01014}.
+
+\bibitem{althoubi}
+Asaad Althoubi. \emph{Reasoning Concentrates Errors, and Self-Consistency Never Notices}. arXiv:2609.32035, 2026. \url{https://arxiv.org/abs/2609.32035}.
+
+\bibitem{williams}
+Jonathan Williams, Esin Tureci, and Karthik R. Narasimhan. \emph{Adapter Thickets: Splitting an RLVR Budget Beats Concentrating It}. arXiv:2610.00991, version 2, 2026. \url{https://arxiv.org/abs/2610.00991v2}.
+
+\bibitem{sakai}
+Yuta Sakai and Ken-ichi Iwata. \emph{Sharp Bounds Between Two R\'enyi Entropies of Distinct Positive Orders}. arXiv:1605.00019, version 2, 2016. \url{https://arxiv.org/abs/1605.00019v2}.
+
+\bibitem{harremoes}
+Peter Harremo\"es and Flemming Tops\o e. Inequalities between entropy and index of coincidence derived from information diagrams. \emph{IEEE Transactions on Information Theory}, 47(7):2944--2960, 2001. \url{https://doi.org/10.1109/18.959272}.
+
+\bibitem{marshall}
+Albert W. Marshall, Ingram Olkin, and Barry C. Arnold. \emph{Inequalities: Theory of Majorization and Its Applications}. Second edition, Springer, 2011. Chapter 11, especially multinomial majorization results in Section E. \url{https://doi.org/10.1007/978-0-387-68276-1}.
+
+\bibitem{chen2021}
+Mark Chen et al. \emph{Evaluating Large Language Models Trained on Code}. arXiv:2107.03374, 2021. \url{https://arxiv.org/abs/2107.03374}.
+
+\bibitem{yue}
+Yang Yue et al. \emph{Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?} arXiv:2504.13837, version 5, 2025. \url{https://arxiv.org/abs/2504.13837v5}.
+
+\bibitem{reproduction}
+\texttt{clarachen07}. \emph{Limit of RLVR: Independent Reproduction Audit}. Repository revision \texttt{7d4ba4179288953b3b5c\allowbreak 7f333a83a3557de5b3f3}; audit generated 14 August 2026. \url{https://github.com/clarachen07/limit-of-rlvr-reproduction}.
+
+\bibitem{cordero}
+Paula Cordero-Encinar and Andrew B. Duncan. \emph{Certified Self-Consistency: Statistical Guarantees and Test-Time Training for Reliable Reasoning in LLMs}. arXiv:2510.17472, version 2, 2025. \url{https://arxiv.org/abs/2510.17472v2}.
+
+\bibitem{ding}
+Kaihua Ding. \emph{When LLMs Agree, Are They Right? Auditing Self-Consistency and Cross-Model Agreement as Confidence Signals}. arXiv:2607.08065, version 2, 2026. \url{https://arxiv.org/abs/2607.08065v2}.
+
+\bibitem{dingdata}
+Kaihua Ding. \emph{Self-Consistency as Predictor of Accuracy: De-identified Answer Distributions and Case Results}. Data release, revision \texttt{daa16cf0da38d6a4acb4\allowbreak cc30400959ba9bb41d01}, CC BY 4.0, accessed 25 November 2026. \url{https://github.com/dingkaihua/self_consistency_as_predictor_of_accuracy}.
+\end{thebibliography}
+\end{document}

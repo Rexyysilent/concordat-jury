@@ -1,0 +1,42 @@
+{
+  "base_aime2024": {
+    "rows": 30720,
+    "correct": 2687,
+    "incorrect_invalid": 8793,
+    "incorrect_invalid_hyphen": 3741,
+    "incorrect_invalid_null": 0,
+    "correct_with_noncanonical_or_different_extraction": 98,
+    "incorrect_with_parsed_gold": 0
+  },
+  "base_aime2025": {
+    "rows": 30720,
+    "correct": 1098,
+    "incorrect_with_parsed_gold": 0,
+    "correct_with_noncanonical_or_different_extraction": 29,
+    "incorrect_invalid": 9156,
+    "incorrect_invalid_hyphen": 3968,
+    "incorrect_invalid_null": 0
+  },
+  "rlvr_aime2024": {
+    "rows": 30720,
+    "correct": 15644,
+    "correct_with_noncanonical_or_different_extraction": 159,
+    "incorrect_with_parsed_gold": 0,
+    "incorrect_invalid": 5053,
+    "incorrect_invalid_hyphen": 2580,
+    "incorrect_invalid_null": 0
+  },
+  "rlvr_aime2025": {
+    "rows": 30720,
+    "correct": 11051,
+    "correct_with_noncanonical_or_different_extraction": 39,
+    "incorrect_with_parsed_gold": 0,
+    "incorrect_invalid": 5168,
+    "incorrect_invalid_hyphen": 2714,
+    "incorrect_invalid_null": 0
+  },
+  "matched_problem_count": 60,
+  "identical_raw_prompt_count": 0,
+  "identical_stripped_body_hash_count": 60,
+  "output_sha256": "ff73811b588562f928d6a12a3597a51a5b84ebc9ee121ddf060fe560ba222aa8"
+}

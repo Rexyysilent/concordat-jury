@@ -1,0 +1,1 @@
+279 exact multinomial identities; 279 bounds checks; five crossover checks and three cross-field arithmetic checks passed.

@@ -1,0 +1,4 @@
+Mixed-pool sign pairs at fixed q and cap: [((-1, -1), 856), ((-1, 0), 6), ((-1, 1), 477), ((0, 0), 4), ((0, 1), 31), ((1, 1), 1075)]
+Mean lower (% or pp): 35.51505351
+Mean upper (% or pp): 39.50684326
+Mean width (% or pp): 3.99178975

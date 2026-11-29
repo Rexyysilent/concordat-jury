@@ -1,0 +1,8 @@
+-1 * H > .0046 on [.50,.63]
++1 * Hx > .2219 on [.63,.66]
++1 * H > .0052 on [.66,.69]
+-1 * Hx > .191 on [.69,.708]
++1 * Hq > .206 on [.707,.708]
+-1 * num(F) > .000217 on [.707,.708]
+Critical q in (0.40314, 0.40315); six rectangle signs certified.
+At q=201/500, t=1/2, the minimal extremal support is 1+147=148.

@@ -1,0 +1,28 @@
+{
+  "review_date": "2026-11-25",
+  "papers": [
+    {
+      "file": "manuscripts/log_concave_voting.pdf",
+      "pages_reviewed": 15
+    },
+    {
+      "file": "manuscripts/collision_aware_voting.pdf",
+      "pages_reviewed": 19
+    }
+  ],
+  "render_method": "Poppler pdftoppm at 110 dpi; contact-sheet review of every page and full-page review of dense theorem, certificate and empirical-table pages",
+  "findings": "No clipped text, overlapping objects, missing figures, or unreadable tables observed. Source compilation has no unresolved references or overfull boxes.",
+  "review_scope": "Visual and computational preparation checks; not independent human peer review",
+  "final_package_render_comparison": {
+    "threshold": {
+      "pages": 15,
+      "visually_identical_to_reviewed_render": true,
+      "changed_pages": []
+    },
+    "plurality": {
+      "pages": 19,
+      "visually_identical_to_reviewed_render": true,
+      "changed_pages": []
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "estimand": "Uniform subsets of 3 or 5 responses without replacement from each recorded 50-answer pool; uniform modal tie credit.",
+  "source": "Kaihua Ding (2026), https://github.com/dingkaihua/self_consistency_as_predictor_of_accuracy, commit daa16cf0da38d6a4acb4cc30400959ba9bb41d01; CC BY 4.0.",
+  "primary_label_policy": "Keep _UNPARSEABLE_ as one shared wrong label; preserve source gold and normalized labels.",
+  "statistics": "q: one-call; Bk: strict correct majority; Pk: answer plurality; Rk=Pk-Bk: rescue; Uk: sharp correctness-only upper endpoint over unrestricted wrong-label assignments.",
+  "weighting": "Primary: equal recorded-pool weights within each benchmark/model/prompt cell. Secondary: average overlapping pools within each case/cell, then equal case weights.",
+  "uncertainty": "Descriptive only, without iid-row confidence intervals. Case overlap, runner variation, and heterogeneous protocols limit population generalization.",
+  "validation": {
+    "essential_data_checks": "all pass; see ding_data_audit.json",
+    "exact_occupancy_dp_identity_checks": 82,
+    "maximum_exact_identity_error": 0,
+    "all_5300_rows_obey_binary_plurality_upper_order": true
+  },
+  "whole_dataset_pool_equal_weight": {
+    "q": 0.3593433962264151,
+    "B3": 0.3564220639199076,
+    "P3": 0.3712339301758439,
+    "R3": 0.014811866255936338,
+    "U3": 0.3878349056603773,
+    "B5": 0.35544505846602337,
+    "P5": 0.380412760926024,
+    "R5": 0.024967702460000633,
+    "U5": 0.42578006951021913,
+    "P3_minus_q": 0.011890533949428827,
+    "P5_minus_q": 0.02106936469960892
+  },
+  "sensitivity_counts": {
+    "all_pools": 5300,
+    "exclude_nonmodal_source_majority_30": 5270,
+    "exclude_runner_S003": 5200
+  },
+  "max_absolute_cell_change_exclude_nonmodal_source_majority_30": {
+    "q": 0.0035719180460700994,
+    "B3": 0.0037871097727202874,
+    "P3": 0.0038368556057681857,
+    "R3": 6.529046842686237e-05,
+    "U3": 0.0037780617855430743,
+    "B5": 0.0038713111746410678,
+    "P5": 0.004047947709685806,
+    "R5": 0.00017663653504470037,
+    "U5": 0.0038576621224293284,
+    "P3_minus_q": 0.00026493755969803426,
+    "P5_minus_q": 0.00047602966361559584
+  },
+  "max_absolute_cell_change_exclude_runner_S003": {
+    "q": 0.0041210449927430726,
+    "B3": 0.004392217351381789,
+    "P3": 0.004398994401824674,
+    "R3": 0.0003955426615090485,
+    "U3": 0.004329599982227983,
+    "B5": 0.004517284386099718,
+    "P5": 0.00458050580821423,
+    "R5": 0.0005463679212048675,
+    "U5": 0.004323679612861231,
+    "P3_minus_q": 0.0003253946022853593,
+    "P5_minus_q": 0.0006029561439130065
+  }
+}

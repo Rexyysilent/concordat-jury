@@ -1,0 +1,2 @@
+Wrong distribution (Fraction(1, 2), Fraction(1, 2)): 32.662648827% correct; exact gain -539761876269/160000000000000.
+Wrong distribution (Fraction(2, 3), Fraction(1, 6), Fraction(1, 6)): 33.153353813% correct; exact gain 245366100133/160000000000000.

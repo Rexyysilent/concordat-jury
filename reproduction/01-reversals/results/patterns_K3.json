@@ -1,0 +1,146 @@
+{
+  "records": [
+    {
+      "K": 3,
+      "signs": "---",
+      "epsilon_exact": "1/218244",
+      "epsilon": 4.582027455508513e-06,
+      "H0_bound": "11715/16",
+      "H2_bound": "3468465/8",
+      "TV_bound": 0.00167745161379007,
+      "degree": 9,
+      "sign_changes": 0,
+      "min_abs_increment": 7.159417899232052e-07,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "--+",
+      "epsilon_exact": "1/1545751",
+      "epsilon": 6.469347262269278e-07,
+      "H0_bound": "61215/16",
+      "H2_bound": "24609585/8",
+      "TV_bound": 0.0012375659145619185,
+      "degree": 9,
+      "sign_changes": 1,
+      "min_abs_increment": 1.0108355097295749e-07,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "-+-",
+      "epsilon_exact": "1/3132226",
+      "epsilon": 3.19261764636396e-07,
+      "H0_bound": "140415/16",
+      "H2_bound": "49834785/8",
+      "TV_bound": 0.0014009106462943607,
+      "degree": 9,
+      "sign_changes": 2,
+      "min_abs_increment": 4.988465072443687e-08,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "-++",
+      "epsilon_exact": "1/1368232",
+      "epsilon": 7.308702032988558e-07,
+      "H0_bound": "67485/16",
+      "H2_bound": "21756735/8",
+      "TV_bound": 0.0015413367396757275,
+      "degree": 9,
+      "sign_changes": 1,
+      "min_abs_increment": 1.1419846926544621e-07,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "+--",
+      "epsilon_exact": "1/1186732",
+      "epsilon": 8.426502361105961e-07,
+      "H0_bound": "56925/16",
+      "H2_bound": "18873855/8",
+      "TV_bound": 0.0014989957715811151,
+      "degree": 9,
+      "sign_changes": 1,
+      "min_abs_increment": 1.3166409939228065e-07,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "+-+",
+      "epsilon_exact": "1/2950726",
+      "epsilon": 3.388996470699075e-07,
+      "H0_bound": "129855/16",
+      "H2_bound": "46951905/8",
+      "TV_bound": 0.001375244177195714,
+      "degree": 9,
+      "sign_changes": 2,
+      "min_abs_increment": 5.2953069854673055e-08,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "++-",
+      "epsilon_exact": "1/1727251",
+      "epsilon": 5.789546510611371e-07,
+      "H0_bound": "71775/16",
+      "H2_bound": "27492465/8",
+      "TV_bound": 0.0012985771899972848,
+      "degree": 9,
+      "sign_changes": 1,
+      "min_abs_increment": 9.046166422830266e-08,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 3,
+      "signs": "+++",
+      "epsilon_exact": "1/36744",
+      "epsilon": 2.7215327672545177e-05,
+      "H0_bound": "1155/16",
+      "H2_bound": "585585/8",
+      "TV_bound": 0.0009823032331809276,
+      "degree": 9,
+      "sign_changes": 0,
+      "min_abs_increment": 4.252394948835184e-06,
+      "verification": "exact_pass"
+    }
+  ],
+  "alternating": [
+    {
+      "K": 3,
+      "signs": "+-+",
+      "epsilon_exact": "1/2950726",
+      "epsilon": 3.388996470699075e-07,
+      "H0_bound": "129855/16",
+      "H2_bound": "46951905/8",
+      "TV_bound": 0.001375244177195714,
+      "degree": 9,
+      "sign_changes": 2,
+      "min_abs_increment": 5.2953069854673055e-08,
+      "verification": "exact_pass",
+      "coefficients_P": [
+        "-129855/16",
+        "4111965/64",
+        "-17308005/128",
+        "84708195/1024"
+      ],
+      "density_coefficients_ascending": [
+        "0",
+        "142024413/23605808",
+        "-77569719/11802904",
+        "38492685/5901452",
+        "-417522105/11802904",
+        "1242025785/11802904",
+        "-267792525/1475363",
+        "1068422355/5901452",
+        "-2287121265/23605808",
+        "254124585/11802904"
+      ],
+      "increments_exact": [
+        "1/11802904",
+        "-3/47211616",
+        "5/94423232"
+      ]
+    }
+  ]
+}

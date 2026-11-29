@@ -1,0 +1,6 @@
+math500 base and RL [one, seven-low, seven-high, unresolved frac] [[62.4938, 66.0323, 80.3132, 62.0], [78.6562, 78.9507, 85.1037, 23.2]]
+gain change bounded in pp [-17.5249   2.9089]
+conservative bootstrap envelope [-19.0758   4.6963]
+gsm8k base and RL [one, seven-low, seven-high, unresolved frac] [[85.235, 89.7382, 95.2894, 31.8423], [92.2124, 92.6677, 94.811, 8.8704]]
+gain change bounded in pp [-9.599  -1.9045]
+conservative bootstrap envelope [-10.336   -1.1735]

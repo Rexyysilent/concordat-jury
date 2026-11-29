@@ -1,0 +1,469 @@
+{
+  "rows": 5300,
+  "unique_cases": 394,
+  "anonymous_runners": 53,
+  "join_one_to_one": true,
+  "all_axis_and_metadata_valid": true,
+  "cross_file_shared_field_mismatch_counts": {
+    "A": 0,
+    "C": 0,
+    "K": 0,
+    "benchmark": 0,
+    "ground_truth": 0,
+    "majority_answer": 0,
+    "majority_is_correct": 0,
+    "n_distinct_answers": 0,
+    "n_unparseable": 0,
+    "subject": 0,
+    "year": 0
+  },
+  "total_calls": 265000,
+  "correct_calls": 95226,
+  "unparseable_calls": 11590,
+  "tied_mode_rows": 220,
+  "tied_mode_including_gold_rows": 29,
+  "validation_errors": [],
+  "auxiliary_metadata_issues": [
+    {
+      "source_row_index": 200,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_004",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "116",
+      "recomputed_modal_labels": [
+        "27"
+      ]
+    },
+    {
+      "source_row_index": 201,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_008",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "101",
+      "recomputed_modal_labels": [
+        "49"
+      ]
+    },
+    {
+      "source_row_index": 202,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_009",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "100",
+      "recomputed_modal_labels": [
+        "130"
+      ]
+    },
+    {
+      "source_row_index": 203,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_016",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "100",
+      "recomputed_modal_labels": [
+        "10"
+      ]
+    },
+    {
+      "source_row_index": 204,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_018",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "13",
+      "recomputed_modal_labels": [
+        "8"
+      ]
+    },
+    {
+      "source_row_index": 205,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_050",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "38",
+      "recomputed_modal_labels": [
+        "31"
+      ]
+    },
+    {
+      "source_row_index": 206,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_051",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "49",
+      "recomputed_modal_labels": [
+        "81"
+      ]
+    },
+    {
+      "source_row_index": 207,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_055",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "625",
+      "recomputed_modal_labels": [
+        "361"
+      ]
+    },
+    {
+      "source_row_index": 208,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_068",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "23",
+      "recomputed_modal_labels": [
+        "9"
+      ]
+    },
+    {
+      "source_row_index": 210,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_091",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "87",
+      "recomputed_modal_labels": [
+        "89"
+      ]
+    },
+    {
+      "source_row_index": 212,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_112",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "221",
+      "recomputed_modal_labels": [
+        "130"
+      ]
+    },
+    {
+      "source_row_index": 213,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_115",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "13",
+      "recomputed_modal_labels": [
+        "19"
+      ]
+    },
+    {
+      "source_row_index": 215,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_126",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "23",
+      "recomputed_modal_labels": [
+        "31"
+      ]
+    },
+    {
+      "source_row_index": 216,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_137",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "129",
+      "recomputed_modal_labels": [
+        "82"
+      ]
+    },
+    {
+      "source_row_index": 218,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_139",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "81",
+      "recomputed_modal_labels": [
+        "64"
+      ]
+    },
+    {
+      "source_row_index": 219,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_145",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "97",
+      "recomputed_modal_labels": [
+        "30",
+        "85"
+      ]
+    },
+    {
+      "source_row_index": 220,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_154",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "171",
+      "recomputed_modal_labels": [
+        "349"
+      ]
+    },
+    {
+      "source_row_index": 221,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_155",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "1982",
+      "recomputed_modal_labels": [
+        "113"
+      ]
+    },
+    {
+      "source_row_index": 222,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_159",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "34",
+      "recomputed_modal_labels": [
+        "42"
+      ]
+    },
+    {
+      "source_row_index": 223,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_169",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "109",
+      "recomputed_modal_labels": [
+        "115"
+      ]
+    },
+    {
+      "source_row_index": 224,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "aime_171",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "30",
+      "recomputed_modal_labels": [
+        "50"
+      ]
+    },
+    {
+      "source_row_index": 228,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_011",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "B",
+      "recomputed_modal_labels": [
+        "C"
+      ]
+    },
+    {
+      "source_row_index": 231,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_029",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "B",
+      "recomputed_modal_labels": [
+        "A"
+      ]
+    },
+    {
+      "source_row_index": 234,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_081",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "A",
+      "recomputed_modal_labels": [
+        "B"
+      ]
+    },
+    {
+      "source_row_index": 237,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_105",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "B",
+      "recomputed_modal_labels": [
+        "D"
+      ]
+    },
+    {
+      "source_row_index": 241,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_126",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "C",
+      "recomputed_modal_labels": [
+        "B"
+      ]
+    },
+    {
+      "source_row_index": 242,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_136",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "C",
+      "recomputed_modal_labels": [
+        "A"
+      ]
+    },
+    {
+      "source_row_index": 245,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_175",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "D",
+      "recomputed_modal_labels": [
+        "A"
+      ]
+    },
+    {
+      "source_row_index": 247,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_185",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "C",
+      "recomputed_modal_labels": [
+        "A"
+      ]
+    },
+    {
+      "source_row_index": 249,
+      "student_id": "S003",
+      "axis": "C",
+      "condition": "a",
+      "case_id": "gpqa_d_194",
+      "issue": "reported_majority_answer_is_not_a_mode",
+      "source_majority_answer": "B",
+      "recomputed_modal_labels": [
+        "C"
+      ]
+    }
+  ],
+  "nonmodal_reported_majority_rows": 30,
+  "zero_frequency_placeholder_rows": 485,
+  "source_distinct_definition": "Number of JSON keys, including any zero-frequency answer placeholders; all rows match this definition.",
+  "all_case_ids_have_consistent_gold_labels_across_runners": true,
+  "group_sizes": [
+    {
+      "model": "gpt-4.1",
+      "prompt": "zero_shot",
+      "benchmark": "aime",
+      "rows": 450
+    },
+    {
+      "model": "gpt-4.1",
+      "prompt": "zero_shot",
+      "benchmark": "gpqa_diamond",
+      "rows": 450
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "prompt": "chain_of_thought",
+      "benchmark": "aime",
+      "rows": 425
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "prompt": "chain_of_thought",
+      "benchmark": "gpqa_diamond",
+      "rows": 425
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "prompt": "zero_shot",
+      "benchmark": "aime",
+      "rows": 1325
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "prompt": "zero_shot",
+      "benchmark": "gpqa_diamond",
+      "rows": 1325
+    },
+    {
+      "model": "gpt-4.1-nano",
+      "prompt": "zero_shot",
+      "benchmark": "aime",
+      "rows": 450
+    },
+    {
+      "model": "gpt-4.1-nano",
+      "prompt": "zero_shot",
+      "benchmark": "gpqa_diamond",
+      "rows": 450
+    }
+  ],
+  "row_order": "source answer_distributions_deid.parquet order",
+  "preserved_source_labels": true,
+  "invalid_label_policy": "Keep all _UNPARSEABLE_ outputs as one incorrect answer label, as source.",
+  "provenance": {
+    "author": "Kaihua Ding",
+    "paper": "https://arxiv.org/abs/2607.08065",
+    "repository": "https://github.com/dingkaihua/self_consistency_as_predictor_of_accuracy",
+    "commit": "daa16cf0da38d6a4acb4cc30400959ba9bb41d01",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "modifications": "Decoded public Parquet and joined model/prompt metadata; retained answer-label identity and source gold labels; recomputed modes and positive-frequency support size; flagged inconsistent source majority fields; added exact uniform-tie full-pool score.",
+    "source_files": [
+      {
+        "name": "answer_distributions_deid.parquet",
+        "bytes": 225337,
+        "sha256": "a4303eddab350fbc8d0f46b53906c72c405c48d713042016282c57af30e3f85b",
+        "git_blob_sha1": "20a106a88c1e770102f448a08a37a5fb69ba8059"
+      },
+      {
+        "name": "case_results_deid.csv",
+        "bytes": 660703,
+        "sha256": "ebbeadcd989cc9c62a58ecfbd066ee36eaa8a8e658d8ef034377a553968f0db9",
+        "git_blob_sha1": "4000f9cbb98a9d8ff0dab016e77f993fb72845f5"
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "records": [
+    {
+      "K": 1,
+      "signs": "-",
+      "epsilon_exact": "1/1908",
+      "epsilon": 0.0005241090146750524,
+      "H0_bound": "175/2",
+      "H2_bound": "3465",
+      "TV_bound": 0.022929769392033544,
+      "degree": 5,
+      "sign_changes": 0,
+      "min_abs_increment": 0.0001310272536687631,
+      "verification": "exact_pass"
+    },
+    {
+      "K": 1,
+      "signs": "+",
+      "epsilon_exact": "1/508",
+      "epsilon": 0.001968503937007874,
+      "H0_bound": "35/2",
+      "H2_bound": "945",
+      "TV_bound": 0.0172244094488189,
+      "degree": 5,
+      "sign_changes": 0,
+      "min_abs_increment": 0.0004921259842519685,
+      "verification": "exact_pass"
+    }
+  ],
+  "alternating": [
+    {
+      "K": 1,
+      "signs": "+",
+      "epsilon_exact": "1/508",
+      "epsilon": 0.001968503937007874,
+      "H0_bound": "35/2",
+      "H2_bound": "945",
+      "TV_bound": 0.0172244094488189,
+      "degree": 5,
+      "sign_changes": 0,
+      "min_abs_increment": 0.0004921259842519685,
+      "verification": "exact_pass",
+      "coefficients_P": [
+        "-35/2",
+        "315/8"
+      ],
+      "density_coefficients_ascending": [
+        "0",
+        "3153/508",
+        "-1077/127",
+        "1995/254",
+        "-4725/508",
+        "945/254"
+      ],
+      "increments_exact": [
+        "1/2032"
+      ]
+    }
+  ]
+}

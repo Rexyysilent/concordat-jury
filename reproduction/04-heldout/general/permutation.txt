@@ -1,0 +1,7 @@
+base 30 movable strata, 758 movable questions
+rl 29 movable strata, 294 movable questions
+actual reduction vs q [0.59341649 0.51605314]
+shuffled t reduction vs q, .025 median .975 [[-0.0502652  -0.10103427]
+ [-0.02208223 -0.04150306]
+ [ 0.05464559  0.08831256]]
+actual vs shuffled greater reduction; plus-one p [0.002 0.002]

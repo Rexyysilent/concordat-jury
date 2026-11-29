@@ -1,0 +1,6 @@
+data_sha256: a4303eddab350fbc8d0f46b53906c72c405c48d713042016282c57af30e3f85b
+distinct nondegenerate (q,t,L): 1413
+benchmark,pools,strict_gain,strict_loss,straddles,nonloss_endpoint,nongain_endpoint,identified_tie,q_zero,q_one,nonzero_width,mean_width_pp,mean_nonzero_width_pp,mean_lower_percent,mean_upper_percent
+all,5300,1425,1004,15,1,0,4,2064,787,1198,0.06773921,0.29968098,38.25611943,38.32385865
+aime,2650,638,285,14,1,0,0,1501,211,726,0.10284398,0.37539470,27.20028692,27.30313090
+gpqa_diamond,2650,787,719,1,0,0,4,563,576,472,0.03263444,0.18322303,49.31195195,49.34458639

@@ -1,0 +1,45 @@
+[
+  {
+    "step": "refined_certificate",
+    "passed": true,
+    "seconds": 0.568
+  },
+  {
+    "step": "exact_subset_checks",
+    "passed": true,
+    "seconds": 0.032
+  },
+  {
+    "step": "finite_collision_checks",
+    "passed": true,
+    "seconds": 0.122
+  },
+  {
+    "step": "correctness_analysis",
+    "passed": true,
+    "seconds": 2.042
+  },
+  {
+    "step": "answer_plurality_analysis",
+    "passed": true,
+    "seconds": 1.273
+  },
+  {
+    "step": "threshold_numerics",
+    "passed": true,
+    "seconds": 3.205
+  },
+  {
+    "step": "figures",
+    "passed": true,
+    "seconds": 6.557
+  },
+  {
+    "step": "log_concave_voting_pdf",
+    "passed": true
+  },
+  {
+    "step": "collision_aware_voting_pdf",
+    "passed": true
+  }
+]

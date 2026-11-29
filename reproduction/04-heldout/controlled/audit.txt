@@ -1,0 +1,9 @@
+Four seven-label profiles matched independent exhaustive occupancy summation.
+base_base: 0.16330023 [0.13863802, 0.18796244]
+baseq_rlr: 0.12693577 [0.09215180, 0.16171974]
+rlq_baser: 0.12322271 [0.11309154, 0.13335389]
+rl_rl: 0.11481525 [0.10618705, 0.12344345]
+part_correctness: -0.02609902 [-0.05949520, 0.00729717]
+part_conditional_wrong_shape: -0.02238596 [-0.02981823, -0.01495369]
+mean_base_collision: 0.27394617 [0.25369865, 0.29419370]
+mean_rl_collision: 0.37836836 [0.33904229, 0.41769443]

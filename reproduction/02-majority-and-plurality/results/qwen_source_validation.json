@@ -1,0 +1,11 @@
+{
+  "matched_source_counts": 1000,
+  "problem_ids_match": true,
+  "bytes": 345200,
+  "sha256": "527c5a7dfdb0b411110239b875971ec9be0b434d48a2fba7070081adfb34627e",
+  "git_blob_sha1": "4d30e11fcf4ca89ca41b699c682627f6d5195a08",
+  "source_correct_totals": {
+    "base": 39291,
+    "simplerl": 49877
+  }
+}

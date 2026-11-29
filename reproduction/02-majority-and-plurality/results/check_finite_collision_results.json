@@ -1,0 +1,11 @@
+{
+  "expanded_identity_exact_checks": 1065,
+  "integer_sharp_bound_exact_checks": 1055,
+  "max_W": 12,
+  "c_values": [
+    0,
+    1,
+    2,
+    5
+  ]
+}

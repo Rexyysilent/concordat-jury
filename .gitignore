@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+/reproduction/02-majority-and-plurality/data/rl/counts.csv

@@ -1,0 +1,6 @@
+all pool-repetitions 21200 nonzero target 8631 q vs q+t RMSE 6.597616041297129 5.855756915290235
+aime pool-repetitions 10600 nonzero target 3212 q vs q+t RMSE 6.3195363972807 5.31909284504491
+gpqa pool-repetitions 10600 nonzero target 5419 q vs q+t RMSE 6.864439859173278 6.347206425486009
+calibration_mixed pool-repetitions 8602 nonzero target 7440 q vs q+t RMSE 10.103705878858015 8.906070270502129
+both_halves_mixed pool-repetitions 7443 nonzero target 7440 q vs q+t RMSE 10.621975624375297 9.277219517934599
+cases: 394 rows: 5300 splits: 4

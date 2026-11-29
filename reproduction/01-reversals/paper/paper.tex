@@ -1,0 +1,527 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,tabularx}
+\usepackage{hyperref,xurl,fancyhdr,placeins}
+\usepackage{listings}
+\hypersetup{hidelinks,pdftitle={Log-Concavity Does Not Make Majority Voting Monotone},pdfauthor={ChatGPT},pdfsubject={Constructive mathematical research note; synthetic experiments}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Log-concavity and majority-vote reversals}
+\fancyhead[R]{\small Research draft}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Beta}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,frame=single,framerule=0.2pt}
+\title{\vspace{-12mm}\textbf{Log-Concavity Does Not Make\\Majority Voting Monotone}\\[6pt]
+\large Exact counterexamples and arbitrary finite voting-curve reversals}
+\author{Research note prepared by ChatGPT\\\small AI-generated mathematical draft; no institutional affiliation claimed}
+\date{19 September 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Does a smooth, unimodal latent difficulty distribution make repeated majority voting behave monotonically? We give a negative answer under a substantially stronger restriction. For every finite sign sequence, a polynomial perturbation of the symmetric $\Beta(2,2)$ density can realize that sequence of odd-budget voting increments while remaining strongly log-concave, arbitrarily close to the base density in total variation, and better than chance on a single call. The proof reduces prescribed signed moments to an invertible Gram matrix and controls log-curvature by a small-perturbation bound. A separate degree-five example has single-call accuracy $21/40$, a unique odd-budget maximum $163/308$ at five calls, and limit $67/128$, below its starting accuracy. Its log-curvature is bounded above by $-1/8$ using an independently checked rational certificate. A moment-matched, strictly log-concave Beta control instead improves monotonically. Exact arithmetic verifies 128 finite-pattern constructions and classifies a 404-point parameter grid; two independent million-task synthetic simulations corroborate the later decline but illustrate the difficulty of locating the shallow optimum statistically. The contribution is a constructive extension concerning density-shape restrictions, not a new discovery of general voting nonmonotonicity and not an empirical claim about deployed language models.
+\end{abstract}
+\vspace{3pt}
+\textbf{Status and scope.} This is an unreviewed research draft. Theoretical claims are proved below or accompanied by explicit rational certificates. All newly generated data are synthetic; no language-model inference API, human experiment, or external benchmark was run.
+
+\section{Question, prior work, and contribution}
+Repeated sampling with answer aggregation is an established inference strategy, including self-consistency for language-model reasoning \cite{wang}. Its familiar fixed-probability intuition is simple: independent binary votes with success probability above one half become more reliable as the odd vote budget grows. Across tasks, however, the probability of a correct call can vary.
+
+Liu \cite{liu_structure} develops an exact signed-moment description of this heterogeneous setting, constructs nonmonotone voting curves and an infinitely reversing discrete example, and identifies the part of the latent law that voting can recover. The discussion of that paper explicitly leaves the consequences of unimodality and log-concavity for voting-curve shape as a direction for further study. Its increment identity and reflected-dominance criterion are the starting points here, not contributions of this note. A companion paper \cite{liu_moments} studies what one- and two-call moments can certify, emphasizing that marginal accuracy and correlation do not determine the full voting curve.
+
+Our question is narrower: \emph{does strong shape regularity of the latent density itself rule out reversals?} Log-concavity is a natural restriction because it excludes separated modes, while strong log-concavity imposes a uniform negative bound on the second derivative of the log-density. We use the standard differential convention on the interior of a convex support \cite{saumard}.
+
+The answer is no. We establish a finite-pattern realization theorem within a strongly log-concave polynomial family, give a small explicit counterexample with a closed-form curve, and separate these existence results from their statistical detectability. The numerical work checks the algebra, tests nearby parameter choices, and illustrates sampling uncertainty; it is not the logical basis for the universal theorem.
+
+\textbf{Novelty boundary.} Searches of primary literature through 19 September 2026 located the closely related results above, but did not locate this strong-log-concavity construction or the explicit polynomial below. This is a provisional positioning statement, not a claim of exhaustive priority verification. In particular, general nonmonotonicity, signed voting moments, and finite-depth nonidentifiability must not be attributed to this note.
+
+\section{Model and a useful identity}
+Draw a task-specific latent success probability $Q$ with density $f$ on $[0,1]$. Conditional on $Q=q$, correctness indicators $X_1,X_2,\ldots$ are independent Bernoulli$(q)$ variables. The two possible answers are correct and incorrect, so an odd strict majority of correct indicators is equivalent to a correct aggregated answer. Calls are independent \emph{conditional on the task}; shared difficulty induces dependence when averaging over tasks.
+
+For an odd number of calls $n$, write
+\begin{align}
+ B_n(q)&=\Prob\!\left\{\Bin(n,q)>n/2\right\},\\
+ A_n(f)&=\int_0^1 B_n(q)f(q)\dd q.
+ \label{eq:accuracy}
+\end{align}
+The subscript is the actual number of calls, not a budget index. Define
+\[
+ a(q)=2q-1,\qquad r(q)=q(1-q),\qquad u(q)=4r(q).
+\]
+For $j\geq1$, let $\Delta_j=A_{2j+1}-A_{2j-1}$. The standard increment identity, also Proposition 3.3 of \cite{liu_structure}, is
+\begin{equation}
+ \Delta_j=\binom{2j-1}{j}\E_f\!\left[a(Q)r(Q)^j\right].
+ \label{eq:increment}
+\end{equation}
+For completeness, append two Bernoulli votes to $2j-1$ votes. An incorrect majority becomes correct only when the original count is $j-1$ and both new votes are correct; a correct majority becomes incorrect only when the original count is $j$ and both new votes are incorrect. Subtracting those two probabilities gives \eqref{eq:increment}.
+
+For a continuous density, bounded convergence yields
+\begin{equation}
+ A_1=\E_f Q,\qquad A_\infty:=\lim_{n\to\infty,\ n\text{ odd}}A_n
+ =\int_{1/2}^{1}f(q)\dd q.
+ \label{eq:endpoint}
+\end{equation}
+A density is called $\kappa$-strongly log-concave here when it is positive and twice differentiable on $(0,1)$ and
+\[
+ (\log f)''(q)\leq-\kappa\quad(0<q<1).
+\]
+The density is set to zero outside $[0,1]$. The examples are polynomial, hence smooth on the support interior; we do not require their zero extensions to be smooth at the endpoints.
+
+\section{An explicit strongly log-concave counterexample}
+Consider
+\begin{align}
+ f_*(q)
+ &=6q(1-q)\left[1+(2q-1)\left(1-\frac{21}{4}q(1-q)\right)\right]\\
+ &=\frac32q^2(1-q)(42q^2-63q+29),\qquad 0\leq q\leq1.
+ \label{eq:explicit}
+\end{align}
+This is an ordinary one-peaked continuous density, not a mixture of separated atoms.
+
+\begin{proposition}[Explicit reversal]
+The function $f_*$ is a normalized density, positive on $(0,1)$, and satisfies $(\log f_*)''\leq-1/8$. For every positive odd integer $n$,
+\begin{equation}
+ A_n(f_*)=
+ \frac{67n^3+819n^2+2981n+3189}
+ {128(n+2)(n+4)(n+6)}.
+ \label{eq:closed}
+\end{equation}
+The unique maximum over odd budgets occurs at $n=5$. Accuracy is strictly decreasing thereafter, falls below its single-call value first at $n=65$, and has limit $67/128$.
+\end{proposition}
+
+\begin{proof}
+The quadratic in \eqref{eq:explicit} has minimum $43/8>0$. Normalization follows either by integration or by observing that the perturbation of $6q(1-q)$ is antisymmetric about $1/2$.
+
+The curvature claim is certified in Appendix~\ref{sec:certificate}: its proof is a finite rational positivity calculation, independently reproducible without a computer-algebra library. To obtain the curve, set
+\begin{equation}
+ H_j=\int_0^1 6q(1-q)(2q-1)^2\{q(1-q)\}^j\dd q
+ =\frac{6[(j+1)!]^2}{(2j+3)!(2j+5)}.
+ \label{eq:H}
+\end{equation}
+Symmetry removes the unperturbed contribution to the signed moment. Since
+\[
+ \frac{H_{j+1}}{H_j}=\frac{j+2}{4j+14},
+\]
+we obtain
+\begin{align}
+ \E_{f_*}[a(Q)r(Q)^j]
+ &=H_j\left[1-\frac{21}{4}\frac{j+2}{4j+14}\right]\\
+ &=H_j\frac{14-5j}{16j+56}.
+ \label{eq:example-sign}
+\end{align}
+Thus $\Delta_1,\Delta_2>0$ and $\Delta_j<0$ for every $j\geq3$. More explicitly,
+\begin{equation}
+ \Delta_j=
+ \frac{3(j+1)(14-5j)}
+ {16(2j+1)(2j+3)(2j+5)(2j+7)}.
+ \label{eq:explicit-delta}
+\end{equation}
+The right side of \eqref{eq:closed} equals $21/40$ at $n=1$, and its difference between $n=2j+1$ and $n=2j-1$ is exactly \eqref{eq:explicit-delta}. This proves the closed form by induction. Finally,
+\begin{equation}
+ A_n-\frac{21}{40}
+ =-\frac{(n-1)(n^2-62n-183)}{640(n+2)(n+4)(n+6)}.
+ \label{eq:crossing}
+\end{equation}
+The positive root of the quadratic lies between 63 and 65. Its leading coefficient is positive, proving the claimed first odd crossing. Taking the limit in \eqref{eq:closed} gives $67/128$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact population accuracies for the polynomial example. Percentages are rounded; the fractions are authoritative. The optimum is among odd budgets.}
+\label{tab:exact}
+\begin{tabular}{rrr}
+\toprule
+Votes $n$ & Exact accuracy & Accuracy (\%)\\
+\midrule
+1 & $21/40$ & 52.500000\\
+3 & $37/70$ & 52.857143\\
+5 & $163/308$ & 52.922078\\
+7 & $227/429$ & 52.913753\\
+21 & $3637/6900$ & 52.710145\\
+65 & \input{accuracy65.tex} & 52.499634\\
+101 & $809261/1542940$ & 52.449285\\
+501 & \input{accuracy501.tex} & 52.366690\\
+$\infty$ & $67/128$ & 52.343750\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gain from one to five calls is about $0.4221$ percentage points. The subsequent peak-to-limit loss is $57/9856$, or about $0.5783$ percentage points. The endpoint is $1/640$, or $0.15625$ percentage points, below one-call accuracy. These effects are modest, but they strictly refute a monotonicity guarantee; no large-effect claim is needed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/exact_and_monte_carlo.pdf}
+\caption{Exact expectations and the primary million-task synthetic simulation. Error bars are pointwise normal 95\% Monte Carlo intervals, not uncertainty in the theorem. The vertical axis is intentionally focused and the horizontal axis is logarithmic. Sampling noise makes seven calls appear best in this run; the exact optimum is five. Lines between odd budgets are visual guides.}
+\label{fig:main}
+\end{figure}
+\FloatBarrier
+
+\section{Arbitrary finite patterns under strong log-concavity}
+A single hump could conceivably be a special exception. The following theorem shows that strong log-concavity places no universal finite bound on the number of voting-curve reversals across this family.
+
+\begin{theorem}[Finite-pattern realization]
+\label{thm:finite}
+Let $K\geq1$, $\sigma_1,\ldots,\sigma_K\in\{-1,+1\}$, and $\eta>0$. There exists a polynomial density $f$ on $[0,1]$ such that
+\[
+ (\log f)''\leq-4,\qquad \TV(f,b)<\eta,\qquad A_1(f)>\frac12,
+ \qquad b(q)=6q(1-q),
+\]
+and
+\[
+ \sgn\{A_{2j+1}(f)-A_{2j-1}(f)\}=\sigma_j,
+ \qquad 1\leq j\leq K.
+\]
+The density can be chosen to have degree at most $2K+3$. Its parameters can be rational when a sufficiently small rational perturbation size is used.
+\end{theorem}
+
+\begin{proof}
+Set $\sigma_0=1$. Define the $(K+1)\times(K+1)$ matrix
+\begin{equation}
+ M_{j\ell}=\int_0^1 b(q)a(q)^2u(q)^{j+\ell}\dd q
+ =4^{j+\ell}H_{j+\ell},\quad 0\leq j,\ell\leq K.
+ \label{eq:gram}
+\end{equation}
+This is a positive-definite Gram matrix. Indeed, for a nonzero vector $v$,
+\[
+ v^{\mathsf T}Mv
+ =\int_0^1b(q)a(q)^2\left(\sum_{\ell=0}^Kv_\ell u(q)^\ell\right)^2\dd q>0.
+\]
+The weight is positive except at isolated points and the image of $u(q)$ contains an interval. A nonzero polynomial cannot vanish throughout that interval. Thus the equation
+\[
+ Mc=(\sigma_0,\ldots,\sigma_K)^{\mathsf T}
+\]
+has a unique solution. Put
+\begin{equation}
+ P(u)=\sum_{\ell=0}^Kc_\ell u^\ell,\qquad
+ h(q)=a(q)P(u(q)),\qquad f_\varepsilon(q)=b(q)[1+\varepsilon h(q)].
+ \label{eq:construction}
+\end{equation}
+The function $h$ is antisymmetric, so $\int b h=0$ and $f_\varepsilon$ integrates to one. Let $H_0^*=\|h\|_\infty$ and $H_2^*=\|h''\|_\infty$. Both are finite. Choose $\varepsilon>0$ so small that
+\begin{equation}
+ \varepsilon H_0^*\leq\frac12,\qquad
+ \varepsilon H_2^*\leq2,\qquad
+ \frac{\varepsilon H_0^*}{2}<\eta.
+ \label{eq:eps}
+\end{equation}
+Then $f_\varepsilon$ is positive on $(0,1)$ and
+\begin{align}
+ (\log f_\varepsilon)''
+ &=(\log b)''+
+ \frac{\varepsilon h''}{1+\varepsilon h}
+ -\frac{\varepsilon^2(h')^2}{(1+\varepsilon h)^2}\\
+ &\leq -8+\frac{\varepsilon H_2^*}{1-\varepsilon H_0^*}
+ \leq-4.
+ \label{eq:curvature-bound}
+\end{align}
+Here $(\log b)''=-q^{-2}-(1-q)^{-2}\leq-8$. Also
+\[
+ \TV(f_\varepsilon,b)=\frac12\int_0^1\varepsilon b|h|\dd q
+ \leq\frac{\varepsilon H_0^*}{2}<\eta.
+\]
+Symmetry and the defining linear system give, for $0\leq j\leq K$,
+\begin{equation}
+ \E_{f_\varepsilon}[a(Q)u(Q)^j]
+ =\varepsilon\sum_{\ell=0}^K M_{j\ell}c_\ell
+ =\varepsilon\sigma_j.
+ \label{eq:matched-signed}
+\end{equation}
+At $j=0$, this implies $A_1=1/2+\varepsilon/2$. For $j\geq1$, \eqref{eq:increment} yields the exact increments
+\begin{equation}
+ \Delta_j=\varepsilon\binom{2j-1}{j}\frac{\sigma_j}{4^j}.
+ \label{eq:designed-deltas}
+\end{equation}
+Every multiplier of $\sigma_j$ is positive. The polynomial degree follows directly from \eqref{eq:construction}. The entries of $M$ are rational, so $c$ is rational; a rational $\varepsilon$ satisfying the strict size requirements exists.
+\end{proof}
+
+\begin{remark}[What is, and is not, prescribed]
+The theorem prescribes a finite list of \emph{signs}. It does not prescribe arbitrary increment magnitudes, a fixed positive single-call margin, or a fixed amount of degradation. The density may depend on $K$, and the admissible perturbation may be very small. It does not construct one strongly log-concave density with infinitely many reversals.
+\end{remark}
+
+\begin{corollary}
+For every finite $R$, some strongly log-concave polynomial density with single-call accuracy above one half has at least $R$ changes of direction in its odd-budget voting curve.
+\end{corollary}
+\begin{proof}
+Take $K=R+1$ and alternate the signs in Theorem~\ref{thm:finite}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/six_sign_pattern.pdf}
+\caption{An exact six-increment construction. The plotted ordinate is divided by $\varepsilon\approx7.386\times10^{-11}$, so the visible oscillations must not be interpreted as substantial accuracy changes. Its smallest prescribed increment has magnitude approximately $8.33\times10^{-12}$ in probability units. The unscaled mean is only $\varepsilon/2$ above chance.}
+\label{fig:pattern}
+\end{figure}
+\FloatBarrier
+
+\subsection{A degree bound for each fixed polynomial}
+Arbitrarily many finite reversals across a class do not imply infinitely many reversals within each member.
+\begin{proposition}[Fixed-degree eventual behavior]
+\label{prop:degree}
+For a nonzero polynomial $P$ of degree at most $K$ in \eqref{eq:construction}, with $\varepsilon>0$, the nonzero increments change sign at most $K$ times and are eventually of constant sign.
+\end{proposition}
+\begin{proof}
+Using the rising factorial $(x)_\ell=x(x+1)\cdots(x+\ell-1)$, \eqref{eq:H} gives
+\[
+ \frac{H_{j+\ell}}{H_j}=4^{-\ell}\frac{(j+2)_\ell}{(j+7/2)_\ell}.
+\]
+Therefore
+\[
+ \frac{\E_f[a(Q)r(Q)^j]}{\varepsilon H_j}
+ =\sum_{\ell=0}^{K}c_\ell\frac{(j+2)_\ell}{(j+7/2)_\ell}
+ =\frac{R(j)}{(j+7/2)_K},
+\]
+where
+\[
+ R(j)=\sum_{\ell=0}^{K}c_\ell(j+2)_\ell(j+7/2+\ell)_{K-\ell}
+\]
+is a polynomial of degree at most $K$. The denominator is positive for $j\geq0$. The numerator cannot vanish identically: otherwise the first $K+1$ signed moments would vanish, and positive definiteness of $M$ would imply $c=0$. A nonzero degree-$K$ polynomial has at most $K$ real zeros, hence at most $K$ sign changes along the increasing integer sequence, ignoring exact zeros. Its sign is eventually constant.
+\end{proof}
+
+\section{A control with the same mean and correlation}
+The counterexample has
+\begin{equation}
+ \mu=\E Q=\frac{21}{40},\qquad
+ \operatorname{Var}(Q)=\frac{79}{1600}.
+\end{equation}
+For two conditionally independent correctness indicators, total covariance gives
+\begin{equation}
+ \rho=\operatorname{Corr}(X_1,X_2)
+ =\frac{\operatorname{Var}(Q)}{\mu(1-\mu)}=\frac{79}{399}.
+\end{equation}
+A Beta density with parameters
+\[
+ \alpha=\frac{168}{79},\qquad \beta=\frac{152}{79}
+\]
+has exactly these same first two moments. Both parameters exceed one, so its log-density has negative second derivative on $(0,1)$.
+
+Yet its voting curve is strictly increasing. For $q>1/2$, its reflected density ratio is
+\[
+ \frac{g(q)}{g(1-q)}=\left(\frac{q}{1-q}\right)^{\alpha-\beta}>1.
+\]
+Pairing the $q$ and $1-q$ contributions in \eqref{eq:increment} makes every increment positive. This is an application of reflected dominance, not a new general criterion. Numerically, the Beta control tends to approximately $0.544457573$, whereas the polynomial tends to $0.5234375$.
+
+Thus even within strictly log-concave densities, matching single-call accuracy and pairwise correctness correlation does not determine whether increasing the budget eventually helps or hurts. The distinction is the \emph{orientation of mass across reflected points}, not merely the number of density modes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/matched_densities.pdf}
+\caption{The polynomial density and its exact first-two-moment-matched Beta control. Both are strictly log-concave. The polynomial's mode is approximately $0.4394$, despite its mean exceeding one half. The plot is descriptive; log-concavity is established analytically or by the exact certificate, not visually.}
+\label{fig:density}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/matched_voting_curves.pdf}
+\caption{Different voting curves despite matching mean and pairwise correctness correlation. The Beta values are numerical beta-binomial survival probabilities; the polynomial values use the exact rational formula. The vertical axis is focused and the horizontal axis is logarithmic.}
+\label{fig:control}
+\end{figure}
+\FloatBarrier
+
+\section{Computational methods and results}
+\subsection{Exact construction checks}
+The code uses rational arithmetic for all claims of exact equality, normalization, moment signs, and curvature certification. For each $K=1,\ldots,6$, every one of the $2^K$ increment-sign sequences was constructed. Two additional alternating sequences of lengths seven and eight were checked. This yields
+\[
+ 2+4+8+16+32+64+1+1=128
+\]
+constructions. Direct integration of the expanded density independently reproduced every requested signed moment; these checks did not merely re-evaluate the linear system.
+
+To choose a safe perturbation, the code bounds $\|h\|_\infty$ and $\|h''\|_\infty$ by exact Bernstein coefficients on eight equal subintervals. Writing those upper bounds as $U_0,U_2$, it uses
+\[
+ \varepsilon=\frac{1}{\left\lceil2U_0+U_2/2\right\rceil}.
+\]
+This ensures the two curvature conditions in \eqref{eq:eps}. It is a sufficient bound, not an optimized perturbation amplitude.
+
+\begin{table}[htbp]
+\centering
+\caption{Alternating finite-pattern constructions. Small amplitudes are an important qualification, not a numerical failure. Increments are in probability units.}
+\label{tab:patterns}
+\begin{tabular}{rrrrr}
+\toprule
+Signs $K$ & Density degree & Reversals prescribed & $\varepsilon$ & Smallest $|\Delta_j|$\\
+\midrule
+2 & 7 & 1 & $1.17425\times10^{-5}$ & $2.20171\times10^{-6}$\\
+4 & 11 & 3 & $1.62136\times10^{-8}$ & $2.21670\times10^{-9}$\\
+6 & 15 & 5 & $7.38605\times10^{-11}$ & $8.33094\times10^{-12}$\\
+8 & 19 & 7 & $5.45615\times10^{-13}$ & $5.35741\times10^{-14}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the degree-five example, exact beta-integral summation agrees with \eqref{eq:closed} at all 51 odd budgets from 1 through 101 and at 201 and 501: 53 separate budgets. A second implementation using only Python's standard-library rational arithmetic verifies these values, the curvature certificates, and the 44 prescribed signed moments of the eight archived alternating densities. These are implementation checks; the all-budget statements rest on the algebraic proofs.
+
+\subsection{A parameter-grid robustness experiment}
+We also examined
+\begin{equation}
+ f_{\varepsilon,\lambda}(q)=6q(1-q)
+ \left[1+\varepsilon(2q-1)\{1-\lambda q(1-q)\}\right]
+ \label{eq:family}
+\end{equation}
+for $\lambda=5.00,5.01,\ldots,6.00$ and $\varepsilon\in\{1/4,1/2,3/4,1\}$. All 404 parameter choices are normalized and positive on the interior. Exact root counting establishes positivity of $f'^2-ff''$ for 333 choices. For each of the other 71 choices, an archived rational point gives $f'^2-ff''<0$, proving that it is not log-concave.
+
+Within this family,
+\[
+ A_1=\frac12+\frac{\varepsilon(7-\lambda)}{70},\qquad
+ A_\infty=\frac12+\frac{\varepsilon(6-\lambda)}{32},
+\]
+and $A_3>A_1$ while $A_\infty<A_1$ precisely when
+\[
+ \frac{98}{19}<\lambda<6\qquad(\varepsilon>0).
+\]
+There are 266 grid points satisfying this early-improvement/late-loss property \emph{and} the log-concavity check. The grid therefore supplies nearby examples rather than evidence that one isolated parameter was lucky. It is not a random sample of all log-concave densities, and its counts must not be interpreted as prevalence estimates.
+
+\subsection{Synthetic Monte Carlo and an independent replication}
+The primary experiment used 20 fixed random seeds, each generating 50,000 independent tasks. The replication used a separate, recorded block of 20 seeds. For each task, rejection sampling drew $Q$ from $f_*$ using a $\Beta(2,2)$ proposal and acceptance probability
+\[
+ \frac{1+(2Q-1)(1-21Q(1-Q)/4)}{2}.
+\]
+The acceptance expression lies in $[0,1]$ and has mean $1/2$ under the proposal. Conditional vote counts were generated in independent binomial blocks to produce nested budgets
+\[
+ 1,3,5,7,11,21,51,65,101,501.
+\]
+This is computationally equivalent to repeated Bernoulli correctness draws; it is not a count of actual language-model calls. Sharing each task's latent $Q$ and nested votes permits paired comparisons against five calls.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired change relative to five calls, in percentage points. Intervals are pointwise normal 95\% Monte Carlo intervals with no multiplicity adjustment. The first run's seven-call interval misses the exact value; it is retained rather than filtered out.}
+\label{tab:mc}
+\small
+\begin{tabular}{r r r l r l}
+\toprule
+ & & \multicolumn{2}{c}{Primary: $10^6$ tasks} & \multicolumn{2}{c}{Replication: $10^6$ tasks}\\
+$n$ & Exact & Estimate & 95\% interval & Estimate & 95\% interval\\
+\midrule
+7   & $-0.0083$ & $+0.0899$ & $[+0.0294,+0.1504]$ & $-0.0024$ & $[-0.0627,+0.0579]$\\
+101 & $-0.4728$ & $-0.4650$ & $[-0.5545,-0.3755]$ & $-0.5467$ & $[-0.6361,-0.4573]$\\
+501 & $-0.5554$ & $-0.5359$ & $[-0.6266,-0.4452]$ & $-0.6211$ & $[-0.7117,-0.5305]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both runs reproduce the later decline. They do not establish the exact optimum empirically. In the primary run, seven calls appear better than five; the seven-call and eleven-call paired intervals both miss their exact population differences. All per-seed aggregate data and seeds, including these unfavorable comparisons, are retained; individual task draws are reproducible from the recorded seeds. The replication's seven-versus-five interval includes zero.
+
+The small gap explains why locating the optimum is harder than detecting the long-run loss. If $D$ is the paired difference between seven- and five-vote correctness under nested sampling, then
+\[
+ \E D=-\frac{1}{12012},\qquad
+ \E D^2=10\E[r(Q)^3]=\frac{2}{21}.
+\]
+The first expression is the exact increment; the second follows by adding the two possible majority-flip probabilities. A normal-approximation 95\% interval would require approximately 52.8 million tasks merely to make its expected half-width as small as this gap. This calculation is not a power guarantee, but shows the scale mismatch between a structural proof and a million-task estimate.
+\FloatBarrier
+
+\section{Interpretation and limitations}
+The mathematical mechanism is not hidden multimodality. Equation~\eqref{eq:increment} weights reflected asymmetry by $r^j$; increasing $j$ emphasizes probabilities closer to one half. For the explicit example, the signed factor $1-(21/4)r$ is negative near the threshold and positive farther away. Early gains and later losses therefore have different dominant contributors even though the density itself has one mode and a strictly concave logarithm.
+
+The finite-pattern theorem separates two different restrictions. Log-concavity controls the curvature of the \emph{whole positive density}. Voting increments depend on a \emph{signed antisymmetric component}. A sufficiently small perturbation can make that component satisfy many prescribed moment constraints without exhausting the negative-curvature margin of the symmetric base.
+
+Several boundaries are essential. First, this is binary strict majority with conditionally independent calls, not general multiclass plurality. When wrong answers split among several categories, fewer than half of all samples may suffice for the correct answer to win. Second, there is no feedback between calls, learned verifier, confidence weighting, adaptive allocation, or model update. Third, the main realization theorem allows the single-call margin and all oscillation amplitudes to approach zero. It does not prove large reversals for a high-accuracy model with a fixed margin. Fourth, exact finite constructions do not answer whether one smooth, strongly log-concave density can reverse infinitely often; Proposition~\ref{prop:degree} rules this out for each fixed polynomial in our family. Fifth, the parameter sweep was an exploratory, purpose-built grid, not a preregistered estimate of a natural population's behavior.
+
+The practical inference is correspondingly narrow: an early upward voting curve plus a smoothness or single-mode assumption is not, by itself, a mathematical certificate that larger budgets will remain beneficial. Direct validation at relevant budgets or stronger information about reflected asymmetry is needed to justify that extrapolation. This does not imply that voting usually fails, or that an actual deployed model follows our constructed density.
+
+\section{Conclusion}
+Strong log-concavity does not make majority-vote accuracy monotone. A degree-five density gives an explicit, globally analyzed rise-and-fall example, while a Gram-matrix perturbation construction realizes any finite increment-sign pattern under a uniform negative log-curvature bound. The results sharpen the distinction between latent-density regularity and the signed moment structure governing aggregation.
+
+The reproducibility package contains exact rational certificates, two independent arithmetic implementations, all 128 pattern results, the complete parameter grid, both million-task simulations, figures, and the \LaTeX\ source. The work is a candidate original extension of existing voting-curve theory and remains subject to mathematical review and a broader priority check.
+
+\appendix
+\section{A compact exact curvature certificate}
+\label{sec:certificate}
+For $f=f_*$, direct expansion gives
+\begin{equation}
+ f'^2-ff''-\frac18f^2=\frac94q^2R(q),
+ \label{eq:curvature-cert}
+\end{equation}
+where
+\begin{align*}
+ R(q)={}&-\frac{441}{2}q^8+\frac{2205}{2}q^7
+ +\frac{51807}{8}q^6-\frac{65121}{2}q^5
+ +\frac{230947}{4}q^4\\
+ &-54857q^3+\frac{251015}{8}q^2-10672q+1682.
+\end{align*}
+On an interval $[l,r]$, substitute $q=l+(r-l)t$ and write
+\[
+ R(l+(r-l)t)=\sum_{i=0}^{8}d_i t^i
+ =\sum_{k=0}^{8}\beta_k\binom8k t^k(1-t)^{8-k}.
+\]
+The exact conversion formula is
+\begin{equation}
+ \beta_k=\sum_{i=0}^{k}d_i\frac{\binom{k}{i}}{\binom{8}{i}}.
+ \label{eq:bernstein}
+\end{equation}
+Since the Bernstein basis functions are nonnegative and sum to one, the minimum coefficient is a lower bound for $R$ throughout that interval. The following six adjacent intervals cover $[0,1]$; all nine coefficients on each interval are positive.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact minimum Bernstein coefficients of $R$ on a complete dyadic partition. All 54 coefficients are archived and independently verified.}
+\label{tab:cert}
+\begin{tabular}{lll}
+\toprule
+Interval & Exact minimum coefficient & Decimal approximation\\
+\midrule
+$[0,1/2]$ & $529/16$ & $33.0625$\\
+$[1/2,5/8]$ & $81094559/33554432$ & $2.416806$\\
+$[5/8,21/32]$ & $877825065223/2199023255552$ & $0.399189$\\
+$[21/32,11/16]$ & $2614321105/481036337152$ & $0.005435$\\
+$[11/16,3/4]$ & $969964823/8589934592$ & $0.112919$\\
+$[3/4,1]$ & $506239/131072$ & $3.862297$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Consequently $R(q)>0$ on $[0,1]$. Since $f>0$ on $(0,1)$, dividing \eqref{eq:curvature-cert} by $f^2$ proves
+\[
+ -(\log f)''>\frac18\quad(0<q<1),
+\]
+which is stronger than the stated non-strict bound. The companion standard-library verifier reconstructs $f'^2-ff''-f^2/8$, recomputes every coefficient by rational arithmetic, and checks exact interval coverage. A uniform 32-interval certificate and an independent exact root count provide additional checks, but are not needed once the compact certificate is verified.
+
+\section{Reproduction and provenance}
+\label{sec:reproduce}
+The archive is organized into \texttt{src/}, \texttt{results/}, \texttt{figures/}, \texttt{paper/}, and \texttt{notes/}. Paths are relative to the archive root. The main exact and simulation workflows can be rerun with:
+\begin{lstlisting}
+python -m pip install -r requirements.txt
+python src/run_exact.py
+python src/run_grid.py
+python src/run_simulation.py
+python src/run_simulation.py --seed-start 20261919 --prefix replication
+python src/verify_certificates.py
+python src/make_figures.py
+\end{lstlisting}
+The certificate checker alone requires only Python's standard library and the archived result files:
+\begin{lstlisting}
+python src/verify_certificates.py
+\end{lstlisting}
+The primary simulation seeds are the consecutive integers 20260919 through 20260938; the replication uses 20261919 through 20261938. These are numerical seeds, not calendar dates. Each seed generates 50,000 tasks. The environment records Python 3.13.5, SymPy 1.14.0, and NumPy 2.3.5, with further package versions in \texttt{requirements.txt}. Deterministic exact results should agree across compatible Python environments. Bit-for-bit Monte Carlo reproduction additionally depends on the numerical library versions.
+
+The research began with a finite-depth moment-matching question. Discovery of an existing general nonidentifiability result in \cite{liu_structure} caused that direction to be removed from the proposed contribution. The log-concavity construction was then developed and checked. The notebook-like research trail records that pivot so preliminary observations are not retrospectively presented as novel theorems.
+
+No external data were used in the newly generated experiments. The authoring process was AI-driven; no human or independent research group has peer-reviewed the proofs. Two separately written arithmetic implementations provide useful error checks, but are not a substitute for independent mathematical review.
+\FloatBarrier
+
+\begin{thebibliography}{9}
+\bibitem{liu_structure}
+Yi Liu. \emph{When Can Voting Help, Hurt, or Change Course? Exact Structure of Binary Test-Time Aggregation}. arXiv:2605.05592v1, 7 May 2026. Preprint. \url{https://arxiv.org/abs/2605.05592}.
+
+\bibitem{liu_moments}
+Yi Liu. \emph{Two Calls, Two Moments, and the Vote-Accuracy Curve of Repeated LLM Inference}. arXiv:2605.03379, 2026. Preprint. \url{https://arxiv.org/abs/2605.03379}.
+
+\bibitem{wang}
+Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc Le, Ed Chi, Sharan Narang, Aakanksha Chowdhery, and Denny Zhou. \emph{Self-Consistency Improves Chain of Thought Reasoning in Language Models}. International Conference on Learning Representations, 2023. arXiv:2203.11171. \url{https://arxiv.org/abs/2203.11171}.
+
+\bibitem{saumard}
+Adrien Saumard and Jon A. Wellner. Log-concavity and strong log-concavity: a review. \emph{Statistics Surveys}, 8:45--114, 2014. DOI: 10.1214/14-SS107. \url{https://arxiv.org/abs/1404.5886}.
+\end{thebibliography}
+\end{document}

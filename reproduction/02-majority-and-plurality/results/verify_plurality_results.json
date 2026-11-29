@@ -1,0 +1,8 @@
+{
+  "max_identity_error": 9.43689570931383e-15,
+  "identity_checks": 64,
+  "random_vectors": 3800,
+  "max_random_bound_violation": 1.49301415414832e-16,
+  "successful_optimizations": 1150,
+  "max_optimization_bound_violation": 2.8657631823136853e-13
+}

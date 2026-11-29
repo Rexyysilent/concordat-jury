@@ -1,0 +1,37 @@
+{
+  "grid_size": 404,
+  "strict_log_concavity_certified": 333,
+  "certified_early_improvement_late_below_single": 266,
+  "certified_violations_with_rational_witness": 71,
+  "largest_drop_among_early_rise_late_below_single": {
+    "lambda_exact": "599/100",
+    "epsilon_exact": "3/4",
+    "lambda": 5.99,
+    "epsilon": 0.75,
+    "strict_log_concavity_certified": 1,
+    "interior_curvature_roots": 0,
+    "negative_curvature_numerator_witness": "",
+    "initial_accuracy": 0.5108214285714285,
+    "limit_accuracy": 0.500234375,
+    "peak_n_first": 3,
+    "peak_accuracy": 0.5108571428571429,
+    "peak_to_limit_drop": 0.010622767857142857,
+    "early_improvement_late_below_single": 1
+  },
+  "largest_peak_to_limit_drop_among_certified_grid_points": {
+    "lambda_exact": "6",
+    "epsilon_exact": "3/4",
+    "lambda": 6.0,
+    "epsilon": 0.75,
+    "strict_log_concavity_certified": 1,
+    "interior_curvature_roots": 0,
+    "negative_curvature_numerator_witness": "",
+    "initial_accuracy": 0.5107142857142857,
+    "limit_accuracy": 0.5,
+    "peak_n_first": 1,
+    "peak_accuracy": 0.5107142857142857,
+    "peak_to_limit_drop": 0.010714285714285714,
+    "early_improvement_late_below_single": 0
+  },
+  "elapsed_seconds": 13.787363490999951
+}

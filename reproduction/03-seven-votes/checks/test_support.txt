@@ -1,0 +1,6 @@
+Root-isolation candidate light counts: [1, 2, 3, 4, 1146, 1147]
+Support-cap 1146 candidate light counts: [1, 2, 3, 4, 1145]
+Unique two-level optimum: 1 heavy + 1146 light (support 1147)
+support 1146 optimum (1145 light) minus unrestricted minimum: 9.82724946911884E-15 (strictly positive)
+neighbor 1147 light minus unrestricted minimum: 2.25798508656113E-15 (strictly positive)
+diffuse limit minus unrestricted minimum: 7.93341800958192E-9 (strictly positive)

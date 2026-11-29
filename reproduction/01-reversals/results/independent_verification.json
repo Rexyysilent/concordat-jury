@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "arithmetic": "stdlib fractions.Fraction; no numerical tolerance",
+  "curvature_bernstein_coefficients_verified": 288,
+  "accuracy_budgets_verified": 53,
+  "adaptive_bernstein_coefficients_verified": 54,
+  "alternating_densities_verified": 8,
+  "alternating_moments_verified": 44
+}

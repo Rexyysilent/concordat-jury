@@ -1,0 +1,31 @@
+{
+  "original_pilot_reproduced_exactly": true,
+  "original_upper_certificate": {
+    "accepted_subintervals": 23821,
+    "max_depth": 25
+  },
+  "refined_upper_certificate": "refined_certificate.json",
+  "quadrature_check": {
+    "nodes_primary": 180,
+    "nodes_check": 360,
+    "n3_primary": 0.5390285059805476,
+    "n3_check": 0.5390285059805481,
+    "n10001_primary": 0.5787527246833131,
+    "n10001_check": 0.578752724683314,
+    "status": "numerical stability check, not a global certificate"
+  },
+  "polynomial_identity_symbolic_check_m": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "review_status": "analytic derivations cross-checked by separate assistant agents and root; no independent human peer review"
+}

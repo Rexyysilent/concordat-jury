@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "papers": [
+    {
+      "name": "log_concave_voting",
+      "passes": 2,
+      "references_resolved": true,
+      "overfull_boxes": 0,
+      "pdf_bytes": 418094,
+      "source_sha256": "e9237de850dfdce3d86e57c9d0ae5be08e6748870b27bbd0fa09aa6b6d8f6d30"
+    },
+    {
+      "name": "collision_aware_voting",
+      "passes": 2,
+      "references_resolved": true,
+      "overfull_boxes": 0,
+      "pdf_bytes": 498662,
+      "source_sha256": "1ad7588c9592abdcb0c7a9ffd9b379e2fd8f3c52ec288808bf6f9b8203b835ce"
+    }
+  ],
+  "tex_setup": {
+    "temporary_format": true,
+    "temporary_font_map": true
+  }
+}
