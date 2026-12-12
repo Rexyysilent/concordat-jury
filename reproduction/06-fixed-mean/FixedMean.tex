@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=0.91in,right=0.91in,top=0.94in,bottom=0.9in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{162C43}
+\definecolor{lagoon}{HTML}{006862}
+\definecolor{pale}{HTML}{E9F6F3}
+\definecolor{muted}{HTML}{496276}
+\hypersetup{pdftitle={Fixed-mean losses and voting thresholds},pdfauthor={ChatGPT, research follow-up for Souparna Majumder}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{lagoon}CONCORDAT JURY\quad /\quad CHAPTER II SUPPLEMENT}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}12 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Research note for Souparna Majumder\quad /\quad AI-generated proof for review}
+\fancyfoot[R]{\sffamily\small\bfseries\color{lagoon}\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #1\par}\vspace{3pt}}
+\newcommand{\parthead}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{lagoon}#1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\boxnote}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-20pt}{\color{ink}#1}}\par\endgroup\smallskip}
+\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}\newcommand{\ind}{\mathbf1}
+\newcommand{\var}{\operatorname{Var}}\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\thres}{\tau}
+\begin{document}
+\color{ink}
+\titleline{Fixed-mean losses and voting thresholds}
+How accurate can a single call be if a majority of $n$ calls still fails to beat it?
+Chapter II [1] proved strict ordering. We give a short proof, then solve its fixed-mean optimization problem (p.~3) and enclose all 13 finite thresholds in its table (pp.~4--6).
+
+\parthead{Model and result}
+Let $Q$ have a log-concave density supported on a subinterval of $[0,1]$. Conditional on $Q=q$, the votes are independent Bernoulli$(q)$ correctness indicators. For odd $n$, set
+\[
+ B_n(q)=\Prb\{\mathrm{Bin}(n,q)>n/2\},\qquad
+ A_n=\E B_n(Q),\qquad \mu=A_1=\E Q.
+\]
+Put $B_\infty(q)=\ind_{\{q>1/2\}}$ and $A_\infty=\E B_\infty(Q)$. For $n\ge3$ odd or $n=\infty$, write
+\[
+ \tau_n=\sup\{\mu:A_n\le\mu\},\qquad
+ W_n(m)=\sup_{\E Q=m}(m-A_n),
+\]
+where both suprema range over the stated densities.
+
+\boxnote{\textbf{Theorem 1.} For every finite odd $n\ge3$,
+\[
+ \tfrac12<\tau_n<\tau_{n+2}<\tau_\infty,\qquad
+ \lim_{n\to\infty,\ n\ \mathrm{odd}}\tau_n=\tau_\infty.
+\]
+There is a decreasing truncated exponential of mean $\tau_n$ that ties one call at budget $n$ and loses to it at every larger odd budget.}
+
+\parthead{A single crossing controls all later votes}
+For a density $f$ extended by zero, put $D(q)=f(q)-f(1-q)$ and $w(q)=q(1-q)$. Define
+\[
+ I_j=\int_{1/2}^1 (2q-1) w(q)^jD(q)\,dq,\qquad I_0=2\mu-1.
+\]
+Conditioning on the first $2j-1$ votes, a reversal requires a margin of one and two opposite votes. Subtracting the two reversal probabilities gives the increment identity [2]
+\[
+ A_{2j+1}-A_{2j-1}=\binom{2j-1}{j}I_j\qquad (j\ge1).
+\]
+In particular $B_n(q)-q$ has the sign of $q-1/2$ in the interior for $n\ge3$.
+
+For $f\propto e^{\lambda q}$ on $[a,b]$ straddling $1/2$, the density ratio on the overlap is $e^{\lambda(2q-1)}$. Beyond the overlap only the longer side remains. If $D$ is negative near the center and positive farther out, with crossing $c\in(1/2,1)$, then
+\[
+ I_{j+1}-w(c)I_j=\int_{1/2}^1 (2q-1)w(q)^j(w(q)-w(c))D(q)\,dq<0.\tag{1}
+\]
+Both nonzero regions give a strict negative contribution. The opposite crossing reverses the inequality. Zero regions do not affect either conclusion.
+
+\newpage
+\titleline{Why the inequality is strict}
+\lead{Step 1. A loss above one half exists.}
+Take $X$ with density proportional to $e^x$ on $[0,1]$, let $M=\E X>1/2$, and set $Q=1-X/(2M)$. This gives a decreasing exponential on $[a,1]$ with $0<a<1/2$ and mean $1/2$. Its reflected difference is negative then positive. Since $I_0=0$, (1) gives $I_j<0$ for every $j\ge1$. Removing a sufficiently small interval at the lower end increases the mean and preserves a strict loss at any chosen finite budget. Thus $\tau_n>1/2$.
+
+\lead{Step 2. Localization preserves the supremum.}
+Start with a feasible density of mean above $1/2$. Restrict it to $[0,1-\varepsilon]$ and renormalize. For small $\varepsilon>0$ this preserves feasibility since $q-B_n(q)<0$ on the removed interior. The means converge to the initial mean. On the trimmed interval apply Fradelizi and Gu\'edon [3, Theorem 2] with $s=0$, constraint $\int(q-B_n(q))\,d\nu\ge0$ and objective $\int q\,d\nu$.
+The constraint integrand is upper semicontinuous even for $n=\infty$ with our tie convention. The objective is continuous and affine. Every feasible point mass on this interval has mean at most $1/2$. Hence a maximizing measure is log-affine on a nondegenerate segment. Taking $\varepsilon\downarrow0$ proves the reduction. The trim is essential to this argument because $\delta_1$ would otherwise be feasible.
+
+\lead{Step 3. A finite threshold is attained.}
+A feasible exponential of mean above $1/2$ must straddle $1/2$. With $I_0>0$, a constant sign or a positive-to-negative crossing of $D$ would give strictly positive increments at all budgets. Thus $\lambda<0$, the right side is longer, and (1) applies. In particular
+\[
+ 1/2<\mu<(a+b)/2<3/4.
+\]
+Take feasible exponentials with means tending to $\tau_n$ and pass to a subsequence with converging endpoints. If $-\lambda\to\infty$, then $0<\mu-a\le1/|\lambda|$ by integration, impossible since $a<1/2$ and $\tau_n>1/2$. The widths cannot tend to zero for the same reason. A further subsequence has finite limiting slope and positive limiting width. Its normalized exponential attains $\tau_n$ by continuity of the integrals.
+
+\lead{Step 4. A tie forces a strict loss.}
+At this maximizer $A_n=\mu$, since otherwise a small lower trim increases the mean while retaining feasibility. Write $n=2r+1$. The positively weighted sum of $I_1,\ldots,I_r$ is zero, so some $I_j\le0$. By (1) every subsequent moment is strictly negative. Hence $A_{n+2}<\mu$ and all later increments are negative. A small lower trim now retains the strict loss at $n+2$ and increases the mean. This proves $\tau_{n+2}>\tau_n$.
+
+\lead{Limit.}
+The same witness loses at infinity by dominated convergence, so $\tau_n\le\tau_\infty$. Conversely, an infinity-feasible density of mean above $1/2$ can be made strictly lossy by removing arbitrarily little upper mass above $1/2$. All sufficiently large odd budgets then lose. Taking suprema gives equality of the limit, and strict increase puts every finite threshold strictly below it. \hfill$\square$
+\parthead{What changes when two votes are added}
+For every $m\in(\tau_n,\tau_{n+2})$, all admissible populations with that mean benefit from $n$ votes. Yet some population with the very same mean loses to one call at $n+2$. To see this, start at the $n+2$ tie and trim the upper end continuously until the mean is $m$. The cut stays above $1/2$ because the target mean is above $1/2$. Removing positive mass there makes the loss strict.
+
+This interval is nonempty at every odd budget. The result concerns worst cases over populations. It does not order the accuracies of all budgets for a given population.
+
+\newpage
+\titleline{The worst loss at a fixed mean}
+\lead{Theorem 2.} Fix $1/2<m<1$ and write $h=1-m$. Let $X$ have density $p_k(x)\propto e^{kx}$ on $[0,1]$, with expectation denoted by $\E_k$. Put
+\[
+ M=M(k)=\E_k X=\frac{1}{1-e^{-k}}-\frac1k,\qquad
+ M(0)=\tfrac12,\qquad d=h/M,\qquad F_n(k)=\E_k B_n(dX).
+\]
+For every odd $n\ge3$ and for $n=\infty$ the exact optimum is
+\boxnote{\centering $\displaystyle W_n(m)=\max_{h\le M(k)\le 2h}\big(F_n(k)-h\big).$\par
+An extremizer is $Q=1-dX$, a single exponential on $[1-d,1]$.}
+
+\lead{Localize with the mean constraint.}
+For finite $n$ maximize $-\int B_n\,d\nu$ subject to $\int(q-m)\,d\nu\ge0$ on $[0,1]$ via [3, Theorem 2]. A point mass has objective at most $-B_n(m)$ by monotonicity. A small uniform interval centered at $m$ does strictly better by strict concavity of $B_n$ on $(1/2,1)$. The theorem therefore gives a truncated exponential with the constraint active, hence with mean exactly $m$. This minimizes $A_n$ at the specified mean.
+
+\lead{The upper endpoint must be one.}
+Write the optimizer as $f\propto e^{\lambda q}$ on $[a,b]$. At fixed $m$ one can vary the endpoints locally and adjust $\lambda$, since $\partial_\lambda\E Q=\var(Q)>0$. Set
+\[
+ \beta=\frac{\cov(Q,B_n(Q))}{\var(Q)}>0,\qquad
+ R(q)=B_n(q)-A_n-\beta(q-m).
+\]
+Differentiating the normalized integrals at fixed mean gives
+\[
+ \partial_a A_n=-f(a)R(a),\qquad \partial_b A_n=f(b)R(b).
+\]
+Here endpoint densities are interior limits. Indeed, for continuous $H$, differentiating in $b$ at fixed slope gives $f(b)(H(b)-\E H)$, and differentiating in $\lambda$ gives $\cov(Q,H)$. The formula for $a$ has the opposite endpoint sign.
+
+Since $\E R=\E[QR]=0$, $R$ changes sign at least twice in $(a,b)$. Otherwise a constant or a linear function times $R$ has one sign and nonzero integral. For $n=2r+1$,
+$B'_n(q)=n\binom{2r}{r}[q(1-q)]^r$, so $R'$ has at most two zeros and, when both occur, has successive signs $-,+,-$. If $b<1$, optimality gives $R(b)=0$. With the two interior crossings these are three distinct roots, exhausting the possible roots by Rolle's theorem. The first must be a downward crossing, hence $R(a)>0$. Increasing $a$ would decrease $A_n$, a contradiction even when $a=0$.
+
+Also $a<1/2$. Otherwise $R(a)=0$ by optimality and the two interior crossings contradict strict concavity on $[a,1]$. Writing $Q=1-dX$ now gives $1/2<d\le1$ and $A_n=1-F_n(k)$. The closed parameter interval is compact since $M'=\var_k(X)>0$ and $M(-\infty)=0$, $M(+\infty)=1$.
+
+\lead{Infinite budget.}
+On this compact interval the densities of $dX$ are uniformly bounded, so $F_n\to F_\infty$ uniformly by $L^1[0,1]$ convergence of the binomial tails. Every fixed admissible density has loss converging to its infinite loss, bounded above by the limiting maxima. The reverse inequality follows by using the maximizing exponential. \hfill$\square$
+
+\boxnote{\textbf{One population, two outcomes.} Set $m=0.54$ and $k=0.9616319546$ in Theorem 2. Then $Q=1-0.46X/M(k)$ gives $A_3\approx0.54033065$ and $A_5\approx0.53740466$. Three votes help and five hurt on the same questions in expectation. Page 5 shows that three votes help every admissible population at this mean.}
+
+\newpage
+\titleline{A global bound between sample points}
+For fixed $m$ and any budget, abbreviate $F_n$ by $F$. The following inequality allows a finite check of the whole parameter interval. For $u\le k\le v$ in that interval,
+\boxnote{\centering $\displaystyle |F(v)-F(u)|\le2(v-u),\qquad
+ F(k)\le\max\{F(u),F(v)\}+\frac78(v-u)^2.$}
+\lead{Proof.}
+First take finite $n$ and write $B=B_n$, $V=M'$, $r=V/M$ and $p=p_k(1)=1+kM$ by integration. With $t=dX$ set $L=\E_k[tB'(t)]$ and $L_1=\E_k[XtB'(t)]$. Then $0\le L_1\le L$ and
+\[
+ L=pB(d)-F-k\E_k[XB(t)]
+\]
+by parts. We claim $0<r\le1-M$, $|k|r\le1$, and $rL\le1$.
+The first bound follows from $X^2\le X$. For $k>0$, $1-M\le1/k$ and $L\le p$, so $rL\le(1-M)+M=1$. For $k=-s<0$, $L\le p+sM=1$, and
+\[
+ sV=\frac1s-\frac{s e^s}{(e^s-1)^2}\le\frac1s-\frac1{e^s-1}=M
+\]
+since $1-e^{-s}\le s$. The case $k=0$ follows by continuity.
+
+Differentiating the density gives $\partial_k p_k(x)=(x-M)p_k(x)$ and $d'=-rd$. Hence $F'=\E_k[(X-M)B(t)]-rL$, proving $|F'|\le2$. Also $V'=\E_k[(X-M)^3]$, so $|r'|\le r+r^2$. A second differentiation gives
+\begin{align*}
+ F''={}&\E_k[((X-M)^2-V)B(t)]-2r\E_k[(X-M)tB'(t)]\\
+ &+(r^2-r')L+r^2\E_k[t^2 B''(t)].
+\end{align*}
+Integration by parts in the last term gives $\E_k[t^2 B''(t)]=p d B'(d)-2L-kL_1$. The boundary term is nonnegative. Thus
+\[
+ F''\ge -1-(2r+r^2+|r'|+|k|r^2)L\ge -1-6rL\ge -7.
+\]
+Apply the chord inequality to $F(k)+7k^2/2$ and use $(k-u)(v-k)\le(v-u)^2/4$. Both stated inequalities pass to the pointwise limit. \hfill$\square$
+
+\parthead{How the verifier encloses each value}
+Define $J_j(k)=\int_0^1 x^j e^{k(x-1)}\,dx$. Then $M=J_1/J_0$ and
+$J_j=(1-kJ_{j+1})/(j+1)$. For $n<501$ and the infinite limit, the program starts at a large $N$ with $0\le J_N\le3^{11}$ for $-11\le k\le51$ and recurs downwards with outward integer rounding. For finite $n<501$ it integrates the power polynomial for $B_n(dX)$ term by term using $\E_k X^j=J_j/J_0$. At infinity it uses $F_\infty=zJ_0(kz)/J_0(k)$ with $z=1-1/(2d)$ and the fact that $J_0$ decreases.
+
+The roots $M=h,2h$ are bracketed to $10^{-16}$. The first bound handles the omitted ends. The second bounds the maximum on each subinterval. The verifier bisects any interval that fails the upper test. A single feasible trial parameter supplies each lower bound.
+
+When $n=2j+1<501$ the polynomial evaluated by the checker is
+\[
+ B_n(y)=n\binom{2j}{j}\sum_{i=0}^{j}(-1)^i\binom ji\frac{y^{j+1+i}}{j+1+i}.
+\]
+It follows by integrating $B'_n$ from zero. The alternating sum is evaluated by interval Horner arithmetic, with precision growing with $n$ to control cancellation.
+
+\newpage
+\titleline{Certifying budgets up to 10,001}
+For $n\in\{501,1001,3001,10001\}$ we use a different evaluation of the same $F_n$. This avoids cancellation in a polynomial of high degree. Only threshold comparisons are needed at these four budgets.
+
+\parthead{Which parameters need a finite calculation?}
+At each tested upper mean, the feasible interval $h\le M(k)\le2h$ contains $[0,2]$, as checked by the endpoint brackets. A finite tie or loss above half requires $k>0$ by the crossing argument on page 2, since the slope for $Q$ is $-k/d$. It also forces strict loss at infinity by (1). Thus on $k\ge2$ it suffices to verify $F_\infty<h$. On $[0,2]$ we verify $F_n<h$ directly. Each interval uses the chord bound on page 4 for its own function. The supplied lower witnesses all have $0<k<2$.
+
+\parthead{A positive series and an explicit tail bound}
+Let $a=(n+1)/2$ and let $Z$ be independent of $X$ with density $B'_n$, the $\mathrm{Beta}(a,a)$ density. Since $B_n(t)=\Prb(Z\le t)$, conditioning on $Z$ yields
+\[
+ F_n=\E\big[(1-H_k(Z/d)/H_k(1))_+\big],
+ \qquad H_k(y)=\frac{e^{ky}-1}{k},\quad H_0(y)=y.
+\]
+Here $u_+=\max(u,0)$. Omitting the positive part gives the lower bound $L_*=1-\E H_k(Z/d)/H_k(1)$. For $Z>d$, the magnitude of the discarded negative term is at most $e^4$ by the mean value theorem, since $Z/d\le2$, $0\le k\le2$ and $H_k(1)\ge1$. Also
+\[
+ \Prb(Z>d)=\Prb(\mathrm{Bin}(n,d)\le n/2)\le [4d(1-d)]^{n/2}.
+\]
+Indeed, for $1/2\le d<1$ apply Markov's inequality to $((1-d)/d)^{\mathrm{Bin}(n,d)}$ at exponent $n/2$. The case $d=1$ is immediate. Consequently
+\boxnote{\centering $\displaystyle L_*\le F_n\le L_*+81[4d(1-d)]^{\lfloor n/2\rfloor}.$}
+For $Y=1$ or $Z/d$, the nonnegative terms of $\E H_k(Y)$ are
+\[
+ T_j=\frac{k^{j-1}\E[Y^j]}{j!}\quad(j\ge1),\qquad
+ \frac{\E[Z^{j+1}]}{\E[Z^j]}=\frac{a+j}{2a+j}.
+\]
+The moment ratio follows by integrating the beta density. Compute terms 1 through 64 with integer lower and upper rounding. Since $T_{j+1}\le4T_j/(j+1)$, the rest sum to at most $T_{64}$. For the clipping error the verifier rounds powers upwards using the lower bound on $d$, because $4d(1-d)$ decreases on $[1/2,1]$.
+
+\parthead{Scope}
+The calculation encloses the optimum value at each listed budget. It leaves uniqueness of the maximizing parameters open. Chapter II retains the sharper limiting bracket $0.57878796230648<\tau_\infty<0.57878796230649$.
+\newpage
+\setlength{\parskip}{3pt}
+\setlength{\intextsep}{3pt}
+\titleline{Numerical enclosures}
+The radii are $10^{-12}$ for thresholds and $10^{-10}$ for losses, in probability units.
+
+\parthead{Single-call thresholds}
+\begingroup\centering
+\renewcommand{\arraystretch}{1.00}
+\begin{tabular}{r r @{\hspace{0.65in}} r r}
+\toprule
+Budget & $\tau_n$ & Budget & $\tau_n$\\
+\midrule
+3 & 0.539028505981 & 101 & 0.575451121311\\
+5 & 0.546220056528 & 301 & 0.577634718205\\
+7 & 0.551119240080 & 501 & 0.578090810819\\
+11 & 0.557469289130 & 1001 & 0.578437400081\\
+21 & 0.565274694592 & 3001 & 0.578670661135\\
+31 & 0.568947634399 & 10001 & 0.578752724683\\
+51 & 0.572452531918 & $\infty$ & 0.578787962306\\
+\bottomrule
+\end{tabular}
+\par\endgroup
+The trial exponential loses at the lower mean. All admissible laws improve at the upper mean. A tie or loss at any larger mean would give a strict loss there by trimming the upper end.
+
+\parthead{Maximum loss at fixed single-call accuracy}
+\begingroup\centering
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4.4pt}
+\small
+\begin{tabular}{r r r r r r}
+\toprule
+$m$ & $W_3$ & $W_5$ & $W_{11}$ & $W_{21}$ & $W_\infty$\\
+\midrule
+0.510 & $0.0081504999$ & $0.0156890198$ & $0.0317796969$ & $0.0471232300$ & $0.1008297844$\\
+0.525 & $0.0038795847$ & $0.0090190481$ & $0.0211674324$ & $0.0331659090$ & $0.0709093379$\\
+0.540 & $-0.0002647086$ & $0.0025953395$ & $0.0111014789$ & $0.0201427499$ & $0.0472785431$\\
+0.560 & $-0.0056038787$ & $-0.0056126930$ & $-0.0015560647$ & $0.0040320748$ & $0.0210272552$\\
+0.580 & $-0.0107379615$ & $-0.0134343759$ & $-0.0134138017$ & $-0.0108125825$ & $-0.0012606237$\\
+0.600 & $-0.0156713886$ & $-0.0208836248$ & $-0.0245241761$ & $-0.0245128795$ & $-0.0206495080$\\
+0.700 & $-0.0372248839$ & $-0.0525202905$ & $-0.0694748292$ & $-0.0777404049$ & $-0.0881457289$\\
+0.800 & $-0.0520904475$ & $-0.0726462742$ & $-0.0945429923$ & $-0.1047290224$ & $-0.1168657108$\\
+0.900 & $-0.0520018144$ & $-0.0688160530$ & $-0.0833189375$ & $-0.0885512013$ & $-0.0932919782$\\
+\bottomrule
+\end{tabular}
+\par\endgroup
+Positive values indicate losses. Negative values guarantee improvement. At $m=0.525$, the minimum unlimited accuracy is about $0.4540906621$. Optimizers can vary by column.
+
+\boxnote{\textbf{Reproduction.} Run \texttt{python3 verify.py} alongside \texttt{targets.txt} with Python 3.10 or newer. The checker verified 59 enclosures with 28,879 accepted subintervals. }
+
+\parthead{References and scope}
+{\footnotesize
+[1] \href{https://github.com/Rexyysilent/concordat-jury/blob/3462601dc67d0673dd60fd242ddeca4495285845/paper/Concordat-Jury.pdf}{\emph{Concordat Jury}}, Chapter II, pp.~18--33, public edition of 29 November 2026. Souparna Majumder posed the original question. This AI-generated supplement has not been peer reviewed.
+
+[2] Y. Liu, \emph{When Can Voting Help, Hurt, or Change Course? Exact Structure of Binary Test-Time Aggregation}, \href{https://arxiv.org/abs/2605.05592}{arXiv:2605.05592} (2026).
+
+[3] M. Fradelizi and O. Gu\'edon, \emph{The Extreme Points of Subsets of $s$-Concave Probabilities and a Geometric Localization Theorem}, Discrete Comput. Geom. 31 (2004), 327--335, \href{https://doi.org/10.1007/s00454-003-2868-y}{Theorem 2}.}
+\end{document}
